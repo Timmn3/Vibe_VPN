@@ -1,3 +1,5 @@
+"""Модуль user_vpn содержит служебные функции приложения."""
+
 from typing import Optional
 
 import httpx
@@ -35,6 +37,7 @@ instructions = {
 
 
 def get_marzban_username(user_id, tariff):
+    """Описание функции get_marzban_username."""
     if tariff == 'base':
         return marzban_user_prefix + str(user_id)
     elif tariff.startswith('corporate'):
@@ -189,4 +192,3 @@ async def create_user_vpn(
             await message_to_delete.delete()
         except (MessageCantBeDeleted, MessageToDeleteNotFound, BadRequest):
             pass
-

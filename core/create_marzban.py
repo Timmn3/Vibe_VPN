@@ -1,3 +1,5 @@
+"""Создание отдельного клиента Marzban для использования вне aiogram."""
+
 from marzban import MarzbanAPI, MarzbanTokenCache
 
 from .config_parser import marzban_username, marzban_password, SERVER_URL

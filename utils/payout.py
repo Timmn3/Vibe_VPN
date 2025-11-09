@@ -1,3 +1,5 @@
+"""Модуль payout содержит служебные функции приложения."""
+
 import hashlib
 import base64
 import json
@@ -6,6 +8,7 @@ import requests
 from core.config_parser import cryptomus_shop_id as MERCHANT_UUID, cryptomus_secret_payout1 as API_PAYOUT_KEY, callback_payout_url
 
 def generate_payout_headers(data: str) -> dict[str, str]:
+    """Описание функции generate_payout_headers."""
     sign = hashlib.md5(
         (base64.b64encode(data.encode("utf-8")).decode("utf-8") + API_PAYOUT_KEY).encode("utf-8")
     ).hexdigest()
@@ -17,6 +20,7 @@ def generate_payout_headers(data: str) -> dict[str, str]:
     }
 
 def create_payout_cryptomus(user_id: int, amount: float, crypto_address: str, currency: str, network: str) -> dict:
+    """Описание функции create_payout_cryptomus."""
     unique_order = uuid.uuid4().hex[:5]  
     order_id = f"PAYOUT-{user_id}-{unique_order}"
 
@@ -81,5 +85,4 @@ def create_payout_cryptomus(user_id: int, amount: float, crypto_address: str, cu
     except Exception as e:
         print(f"[ERROR] Exception occurred: {e}")
         return {"state": 1, "message": "Неизвестная ошибка при создании выплаты"}
-
 

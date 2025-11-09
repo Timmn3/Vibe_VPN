@@ -1,9 +1,12 @@
+"""Модуль user содержит служебные функции приложения."""
+
 from asyncpg import Connection
 
 from database import get_conn
 
 
 async def add_user(user_id, username, firstname, inviter_id):
+    """Описание функции add_user."""
     conn: Connection = await get_conn()
     row = await conn.fetchrow(
         "INSERT INTO users(user_id, username, firstname, inviter_id) VALUES ($1, $2, $3, $4) RETURNING *",
@@ -13,6 +16,7 @@ async def add_user(user_id, username, firstname, inviter_id):
 
 
 async def get_users():
+    """Описание функции get_users."""
     conn: Connection = await get_conn()
     rows = await conn.fetch("SELECT * from users")
     await conn.close()
@@ -20,6 +24,7 @@ async def get_users():
 
 
 async def get_users_without_block():
+    """Описание функции get_users_without_block."""
     conn: Connection = await get_conn()
     rows = await conn.fetch("SELECT user_id from users WHERE is_blocked = false")
     await conn.close()
@@ -27,6 +32,7 @@ async def get_users_without_block():
 
 
 async def get_users_with_vpn():
+    """Описание функции get_users_with_vpn."""
     conn: Connection = await get_conn()
     rows = await conn.fetch(
         "SELECT uv.user_id from user_vpn uv left join users u on uv.user_id = u.user_id WHERE u.is_blocked = false and uv.end_time > NOW()")
@@ -35,6 +41,7 @@ async def get_users_with_vpn():
 
 
 async def get_users_without_vpn():
+    """Описание функции get_users_without_vpn."""
     conn: Connection = await get_conn()
     rows = await conn.fetch(
         """SELECT distinct u.user_id
@@ -47,6 +54,7 @@ WHERE u.is_blocked = false
 
 
 async def get_user(user_id):
+    """Описание функции get_user."""
     conn: Connection = await get_conn()
     row = await conn.fetchrow("SELECT * from users WHERE user_id = $1", user_id)
     await conn.close()
@@ -54,12 +62,14 @@ async def get_user(user_id):
 
 
 async def update_user_balance(user_id, balance_diff):
+    """Описание функции update_user_balance."""
     conn: Connection = await get_conn()
     await conn.execute("UPDATE users SET balance = balance + $2 WHERE user_id = $1", user_id, balance_diff)
     await conn.close()
 
 
 async def update_user_partner_balance(user_id, balance_diff):
+    """Описание функции update_user_partner_balance."""
     conn: Connection = await get_conn()
     await conn.execute("UPDATE users SET partner_balance = partner_balance + $2, "
                        "partner_all_balance = partner_all_balance + $2 WHERE user_id = $1", user_id,
@@ -68,6 +78,7 @@ async def update_user_partner_balance(user_id, balance_diff):
 
 
 async def update_trial_info(user_id):
+    """Описание функции update_trial_info."""
     conn: Connection = await get_conn()
     await conn.execute("UPDATE users SET use_trial_count = use_trial_count + 1, last_trial_time = NOW() "
                        "WHERE user_id = $1", user_id)
@@ -75,6 +86,7 @@ async def update_trial_info(user_id):
 
 
 async def get_ref_stat(user_id):
+    """Описание функции get_ref_stat."""
     conn: Connection = await get_conn()
     row = await conn.fetchrow("""select (select count(*) from users where inviter_id = $1)     as users_count,
        (select count(*)
@@ -93,6 +105,7 @@ async def get_ref_stat(user_id):
 
 
 async def get_ref_stats():
+    """Описание функции get_ref_stats."""
     conn: Connection = await get_conn()
     rows = await conn.fetch("""SELECT u.user_id,
        COUNT(r.inviter_id)          AS users_count,
@@ -112,6 +125,7 @@ order by profit desc;""", )
 
 
 async def get_help_stat(user_id):
+    """Описание функции get_help_stat."""
     conn: Connection = await get_conn()
     row = await conn.fetchrow("""SELECT date_part('day', NOW() - reg_time) AS reg_days,
        (select string_agg(code, ',')
@@ -129,24 +143,28 @@ WHERE user_id = $1;""", user_id)
 
 
 async def update_limit_promo_discount(user_id):
+    """Описание функции update_limit_promo_discount."""
     conn: Connection = await get_conn()
     await conn.execute("UPDATE users SET limit_promo_discount = NOW() WHERE user_id = $1", user_id)
     await conn.close()
 
 
 async def set_approve_rules(user_id, status):
+    """Описание функции set_approve_rules."""
     conn: Connection = await get_conn()
     await conn.execute("UPDATE users SET approve_rules = $2 WHERE user_id = $1", user_id, status)
     await conn.close()
 
 
 async def set_is_blocked(user_id, status):
+    """Описание функции set_is_blocked."""
     conn: Connection = await get_conn()
     await conn.execute("UPDATE users SET is_blocked = $2 WHERE user_id = $1", user_id, status)
     await conn.close()
 
 
 async def set_is_blocked_many(user_ids, status):
+    """Описание функции set_is_blocked_many."""
     conn: Connection = await get_conn()
     await conn.execute(f"UPDATE users SET is_blocked = $1 WHERE user_id IN ({','.join(user_ids)})", status)
     await conn.close()
@@ -158,6 +176,7 @@ async def delete_user_full(user_id: int):
 
     async def safe_delete(table: str, where_sql: str, *params):
         # Удаляем только если таблица существует
+        """Описание функции safe_delete."""
         exists = await conn.fetchval("SELECT to_regclass($1)::text", f"public.{table}")
         if exists is not None:
             await conn.execute(f"DELETE FROM {table} {where_sql}", *params)
@@ -173,4 +192,3 @@ async def delete_user_full(user_id: int):
         await safe_delete("users", "WHERE user_id = $1", user_id)
     finally:
         await conn.close()
-

@@ -1,3 +1,5 @@
+"""Модуль admin содержит служебные функции приложения."""
+
 from aiogram.types import ReplyKeyboardMarkup, KeyboardButton, InlineKeyboardMarkup, InlineKeyboardButton, \
     ReplyKeyboardRemove
 
@@ -29,6 +31,7 @@ delete_users = InlineKeyboardMarkup(row_width=1).add(
 
 
 def get_promos():
+    """Описание функции get_promos."""
     kb = InlineKeyboardMarkup(row_width=1)
     for promo in promos:
         kb.add(InlineKeyboardButton)
@@ -39,6 +42,7 @@ back_btn = InlineKeyboardButton("Назад", callback_data="back")
 
 
 class Mailing:
+    """Описание класса Mailing."""
     control_btns = [back_btn, cancel_btn]
 
     text = InlineKeyboardMarkup().add(
@@ -75,13 +79,14 @@ class Mailing:
 
     @classmethod
     def get_link_btn(cls, text, url):
+        """Описание функции get_link_btn."""
         return InlineKeyboardMarkup().add(
             InlineKeyboardButton(text, url=url)
         )
 
     @classmethod
     def get_week_one_rub_btn(cls, text):
+        """Описание функции get_week_one_rub_btn."""
         return InlineKeyboardMarkup().add(
             InlineKeyboardButton(text, callback_data="test_week_one_rub")
         )
-

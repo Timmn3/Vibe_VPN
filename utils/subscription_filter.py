@@ -1,9 +1,12 @@
+"""Модуль subscription_filter содержит служебные функции приложения."""
+
 import base64, httpx, hashlib
 import database as db
 from core.config_parser import SERVER_URL
 
 
 def _urlsafe_b64_nopad(s: str) -> str:
+    """Описание функции _urlsafe_b64_nopad."""
     return base64.urlsafe_b64encode(s.encode()).decode().rstrip("=")
 
 async def _decode_subscription_text(raw: str) -> str:
@@ -22,6 +25,7 @@ async def _decode_subscription_text(raw: str) -> str:
     return raw
 
 async def _fetch_vless_lines(subscription_url: str, timeout: float = 8.0) -> list[str]:
+    """Описание функции _fetch_vless_lines."""
     async with httpx.AsyncClient(timeout=timeout, follow_redirects=True) as client:
         r = await client.get(subscription_url)
         r.raise_for_status()

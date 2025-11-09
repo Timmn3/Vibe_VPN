@@ -1,3 +1,5 @@
+"""Модуль servers_stats содержит служебные функции приложения."""
+
 from __future__ import annotations
 
 from typing import Iterable, Mapping

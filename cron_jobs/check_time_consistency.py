@@ -1,3 +1,5 @@
+"""Синхронизация сроков действия подписок между базой данных и Marzban."""
+
 import asyncio
 import logging
 from datetime import datetime
@@ -12,6 +14,8 @@ from utils.user_vpn import get_marzban_username
 
 # Настройка логирования
 def setup_logging():
+    """Настроить вывод логов для контроля корректности синхронизации."""
+
     log_filename = f"logs/time_consistency_{datetime.now().strftime('%Y%m%d')}.log"
 
     logging.basicConfig(
@@ -26,6 +30,10 @@ def setup_logging():
 
 
 async def main():
+    """
+    Сверить даты истечения подписок в БД и Marzban и обновить данные при расхождениях.
+    Сначала собирает все записи из Marzban, затем поочерёдно проверяет пользователей.
+    """
     logger = setup_logging()
     logger.info("Начало работы скрипта")
 

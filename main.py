@@ -1,3 +1,8 @@
+"""
+Основной исполняемый модуль бота.
+Инициализирует внешние зависимости, настраивает команды и запускает polling.
+"""
+
 from aiogram.types import BotCommand
 from aiogram.utils import executor
 from core.config_parser import YOOKASSA_SHOP_ID, YOOKASSA_TOKEN, ADMINS
@@ -11,6 +16,10 @@ Configuration.configure(YOOKASSA_SHOP_ID, YOOKASSA_TOKEN)
 
 
 async def on_startup(_):
+    """
+    Выполнить подготовительные действия при старте бота.
+    Создаёт таблицы в базе, настраивает команды и уведомляет разработчика.
+    """
     await db.create_models()
     commands = [BotCommand(command='/start', description="Меню"),
                 # BotCommand(command='/connect', description="Подключить VPN"),

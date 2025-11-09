@@ -1,3 +1,5 @@
+"""Модуль check_sub содержит служебные функции приложения."""
+
 import aiogram.utils.exceptions
 from aiogram.dispatcher.handler import CancelHandler
 from aiogram.dispatcher.middlewares import BaseMiddleware
@@ -9,7 +11,9 @@ from core.config_parser import CHANNEL_ID, ADMINS, CODER
 
 
 class CheckSubMiddleware(BaseMiddleware):
+    """Описание класса CheckSubMiddleware."""
     async def on_pre_process_update(self, update: Update, data: dict):
+        """Описание функции on_pre_process_update."""
         if update.message:
             user_id = update.message.from_user.id
         elif update.callback_query:
@@ -54,4 +58,3 @@ class CheckSubMiddleware(BaseMiddleware):
             pass
             print(e)
             await update.bot.send_message(CODER, "Проблема с каналом партнером")
-

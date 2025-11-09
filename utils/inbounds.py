@@ -1,3 +1,5 @@
+"""Модуль inbounds содержит служебные функции приложения."""
+
 from typing import Optional, Dict, List
 
 import database as db

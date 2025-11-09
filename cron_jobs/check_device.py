@@ -1,3 +1,5 @@
+"""Отправка уведомлений об окончании подписки и отключение просроченных устройств."""
+
 import asyncio
 
 import database as db
@@ -6,6 +8,10 @@ import keyboards.user as user_kb
 
 
 async def main():
+    """
+    Найти VPN-подписки с истёкшим сроком и уведомить пользователей.
+    После уведомления статус подписки переводится в "disabled".
+    """
     user_vpns = await db.get_user_vpn_expired_sub_time()
     for user_vpn in user_vpns:
         try:

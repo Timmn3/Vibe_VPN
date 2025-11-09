@@ -1,3 +1,5 @@
+"""Модуль devices содержит служебные функции приложения."""
+
 import requests.exceptions
 from aiogram import Bot
 
@@ -9,6 +11,7 @@ from utils import time_funcs, vpn
 
 
 async def change_device(new_server, old_server, device):
+    """Описание функции change_device."""
     vless_manager = await vpn.VLess.create(new_server["server_ip"])
     vless_id = await vless_manager.create_client(device["device_id"], new_server["inbound_id"])
     await db.set_vless_id(device["device_id"], vless_id)
@@ -23,6 +26,7 @@ async def change_device(new_server, old_server, device):
 URL_TEMPLATE = "vless://{vless_id}@{ip}:{port}?type=ws&path=%2F&host=&security=none#DUB_VPN_{country_name}"
 
 async def get_vless_key_url(device):
+    """Описание функции get_vless_key_url."""
     server = await db.get_server_with_country(device["server_id"])
     if server["bridge_port"] is not None:
         port = server["bridge_port"]

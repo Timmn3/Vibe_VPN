@@ -1,3 +1,5 @@
+"""Модуль account содержит служебные функции приложения."""
+
 from datetime import datetime, timedelta
 from typing import Optional
 
@@ -15,12 +17,14 @@ from utils import time_funcs, user_vpn as user_vpn_utils
 
 
 def find_user_vpn_by_tariff(user_vpns, tariff):
+    """Описание функции find_user_vpn_by_tariff."""
     for user_vpn in user_vpns:
         if user_vpn["tariff"] == tariff:
             return user_vpn
 
 
 def get_text_for_user_vpn(user_vpn):
+    """Описание функции get_text_for_user_vpn."""
     tariff = user_vpn["tariff"]
     try:
         tariff_type = tariff.split("_")[1]
@@ -57,6 +61,7 @@ def get_text_for_user_vpn(user_vpn):
 
 
 async def _safe_delete_message(message: Optional[Message]):
+    """Описание функции _safe_delete_message."""
     if not message:
         return
     try:
@@ -66,6 +71,7 @@ async def _safe_delete_message(message: Optional[Message]):
 
 
 async def account_menu(bot: Bot, user_id, msg_id=None, message_to_delete: Optional[Message] = None):
+    """Описание функции account_menu."""
     user_vpns = await db.get_user_vpns(user_id)
     if not user_vpns:
         await buy_vpn_menu(bot, user_id, msg_id=msg_id)
@@ -98,6 +104,7 @@ async def account_menu(bot: Bot, user_id, msg_id=None, message_to_delete: Option
 
 @dp.callback_query_handler(user_kb.instruction_data.filter())
 async def instruction_after_buy(call: CallbackQuery, state: FSMContext, callback_data: dict):
+    """Описание функции instruction_after_buy."""
     os_type = callback_data["os"]
     if os_type == "androidtv":
         await call.message.edit_caption(caption="""Чтобы подключить VPN, следуйте инструкции⤵️
@@ -172,6 +179,7 @@ async def instruction_after_buy(call: CallbackQuery, state: FSMContext, callback
 @dp.message_handler(commands=['start', 'account'], state="*")
 @dp.message_handler(text="🛡Мой VPN", state="*")
 async def account_menu_msg(message: Message, state: FSMContext, marzban, preparing_message: Optional[Message] = None):
+    """Описание функции account_menu_msg."""
     user = await db.get_user(message.from_user.id)
     is_new_user = user is None
     if is_new_user:
@@ -222,12 +230,14 @@ async def account_menu_msg(message: Message, state: FSMContext, marzban, prepari
 
 @dp.callback_query_handler(text="my_account")
 async def account_menu_call(call: CallbackQuery, state: FSMContext):
+    """Описание функции account_menu_call."""
     await account_menu(call.bot, call.from_user.id, msg_id=call.message.message_id)
     await call.answer()
 
 
 @dp.callback_query_handler(text="change_auto_renewal")
 async def change_auto_renewal(call: CallbackQuery, state: FSMContext):
+    """Описание функции change_auto_renewal."""
     user_vpns = await db.get_user_vpns(call.from_user.id)
     if any(user_vpn["yookassa_payment_method"] for user_vpn in user_vpns):
         # if user_vpn["yookassa_payment_method"] is None or user_vpn["to_extend_discount"] is not None:
@@ -251,6 +261,7 @@ async def change_auto_renewal(call: CallbackQuery, state: FSMContext):
 
 @dp.callback_query_handler(text="approve_change_auto_renewal")
 async def change_auto_renewal(call: CallbackQuery, state: FSMContext):
+    """Описание функции change_auto_renewal."""
     user_vpn = await db.get_user_vpn(call.from_user.id)
     if user_vpn["yookassa_payment_method"] is not None:
         await db.set_cancel_autopay_date(call.from_user.id)
@@ -263,6 +274,7 @@ async def change_auto_renewal(call: CallbackQuery, state: FSMContext):
 
 @dp.callback_query_handler(user_kb.cancel_auto_pay.filter())
 async def change_auto_renewal(call: CallbackQuery, state: FSMContext, callback_data: dict):
+    """Описание функции change_auto_renewal."""
     step = int(callback_data["step"])
     user_vpns = await db.get_user_vpns(call.from_user.id)
     if step == 1:

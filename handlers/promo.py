@@ -1,3 +1,5 @@
+"""Модуль promo содержит служебные функции приложения."""
+
 from datetime import timedelta, datetime
 
 import aiogram.utils.exceptions
@@ -19,6 +21,7 @@ from utils.pay import create_pay_week_one_rub
 
 @dp.callback_query_handler(text="use_promo", state="*")
 async def use_promo(call: CallbackQuery, state: FSMContext):
+    """Описание функции use_promo."""
     await state.finish()
     try:
         await call.message.edit_caption("Введите промокод⤵️", reply_markup=user_kb.back_to_menu)
@@ -29,6 +32,7 @@ async def use_promo(call: CallbackQuery, state: FSMContext):
 
 @dp.message_handler(state=UsePromo.promo)
 async def use_promo_check(message: Message, state: FSMContext, marzban):
+    """Описание функции use_promo_check."""
     today_promo = await db.get_param("today_promo")
     limit_promo = await db.get_param("limit_promo")
 
@@ -81,6 +85,7 @@ async def use_promo_check(message: Message, state: FSMContext, marzban):
 
 @dp.callback_query_handler(Text(startswith="start_week_one_rub:"), state="*")
 async def start_week_one_rub(call: CallbackQuery, state: FSMContext):
+    """Описание функции start_week_one_rub."""
     mailing_id = int(call.data.split(":")[1])
     if mailing_id == 55 or mailing_id == 54:
         return

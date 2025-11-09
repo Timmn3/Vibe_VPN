@@ -1,3 +1,5 @@
+"""Модуль orders содержит служебные функции приложения."""
+
 import json
 
 from asyncpg import Connection
@@ -6,6 +8,7 @@ from database import get_conn
 
 
 async def add_order(user_id, order_type, price, days=None, tariff="base"):
+    """Описание функции add_order."""
     conn: Connection = await get_conn()
     row = await conn.fetchrow(
         "INSERT INTO orders(user_id, order_type, price, days, tariff) "
@@ -16,6 +19,7 @@ async def add_order(user_id, order_type, price, days=None, tariff="base"):
 
 
 async def get_orders():
+    """Описание функции get_orders."""
     conn: Connection = await get_conn()
     rows = await conn.fetch("SELECT * from orders")
     await conn.close()
@@ -23,6 +27,7 @@ async def get_orders():
 
 
 async def get_is_paid_orders(status):
+    """Описание функции get_is_paid_orders."""
     conn: Connection = await get_conn()
     rows = await conn.fetch("SELECT * from orders WHERE is_paid = $1", status)
     await conn.close()
@@ -30,6 +35,7 @@ async def get_is_paid_orders(status):
 
 
 async def get_count_autopay_devices():
+    """Описание функции get_count_autopay_devices."""
     conn: Connection = await get_conn()
     row = await conn.fetchrow("""SELECT 
     COUNT(*) FILTER (WHERE yookassa_payment_method is not null) AS count_auto,
@@ -43,6 +49,7 @@ FROM devices""")
 
 
 async def get_today_paid_orders():
+    """Описание функции get_today_paid_orders."""
     conn: Connection = await get_conn()
     rows = await conn.fetch("SELECT * from orders WHERE is_paid = True and DATE(pay_time) = current_date")
     await conn.close()
@@ -50,6 +57,7 @@ async def get_today_paid_orders():
 
 
 async def get_unique_orders():
+    """Описание функции get_unique_orders."""
     conn: Connection = await get_conn()
     rows = await conn.fetch("SELECT distinct user_id from orders")
     await conn.close()
@@ -57,6 +65,7 @@ async def get_unique_orders():
 
 
 async def get_period_orders(order_type):
+    """Описание функции get_period_orders."""
     conn: Connection = await get_conn()
     row = await conn.fetchrow("""select count(*) FILTER ( WHERE days = 30)   as month,
        count(*) FILTER ( WHERE days = 182)  as half_year,
@@ -69,6 +78,7 @@ where order_type = $1""", order_type)
 
 
 async def get_order(order_id):
+    """Описание функции get_order."""
     conn: Connection = await get_conn()
     row = await conn.fetchrow("SELECT * from orders WHERE order_id = $1", order_id)
     await conn.close()
@@ -76,6 +86,7 @@ async def get_order(order_id):
 
 
 async def set_is_paid(order_id, status, payment_system):
+    """Описание функции set_is_paid."""
     conn: Connection = await get_conn()
     await conn.execute("UPDATE orders SET is_paid = $2, pay_time = NOW(), payment_system = $3 WHERE order_id = $1",
                        order_id, status, payment_system)
@@ -83,6 +94,7 @@ async def set_is_paid(order_id, status, payment_system):
 
 
 async def set_order_fields(order_id, fields):
+    """Описание функции set_order_fields."""
     str_fields = json.dumps(fields)
     conn: Connection = await get_conn()
     await conn.execute("UPDATE orders SET fields = $2 WHERE order_id = $1",
@@ -91,6 +103,7 @@ async def set_order_fields(order_id, fields):
 
 
 async def get_stars_orders():
+    """Описание функции get_stars_orders."""
     conn: Connection = await get_conn()
     row = await conn.fetchrow("""SELECT
     SUM(price) FILTER (WHERE pay_time::date = CURRENT_DATE) AS daily_amount,

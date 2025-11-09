@@ -1,9 +1,12 @@
+"""Модуль servers содержит служебные функции приложения."""
+
 from asyncpg import Connection
 
 from database import get_conn
 
 
 async def get_active_countries_for_change(curr_server_id):
+    """Описание функции get_active_countries_for_change."""
     conn: Connection = await get_conn()
     row = await conn.fetch(
         """select distinct on (c.country_name) country_name, c.country_id, count(d.device_id), s.max_devices
@@ -18,6 +21,7 @@ order by c.country_name, c.country_id, count(d.device_id)""", curr_server_id)
 
 
 async def get_free_server():
+    """Описание функции get_free_server."""
     conn: Connection = await get_conn()
     row = await conn.fetchrow(
         "select servers.server_id, servers.server_ip, servers.inbound_id, count(device_id) as devices_count "
@@ -31,6 +35,7 @@ async def get_free_server():
 
 
 async def get_free_server_by_country_id(country_id):
+    """Описание функции get_free_server_by_country_id."""
     conn: Connection = await get_conn()
     row = await conn.fetchrow(
         "select servers.server_id, servers.server_ip, servers.inbound_id, count(device_id) as devices_count "
@@ -43,18 +48,21 @@ async def get_free_server_by_country_id(country_id):
 
 
 async def get_server(server_id):
+    """Описание функции get_server."""
     conn: Connection = await get_conn()
     row = await conn.fetchrow("SELECT * from servers WHERE server_id = $1", server_id)
     await conn.close()
     return row
 
 async def get_server_with_country(server_id):
+    """Описание функции get_server_with_country."""
     conn: Connection = await get_conn()
     row = await conn.fetchrow("SELECT * from servers JOIN public.countries c on servers.country_id = c.country_id WHERE server_id = $1", server_id)
     await conn.close()
     return row
 
 async def get_servers():
+    """Описание функции get_servers."""
     conn: Connection = await get_conn()
     rows = await conn.fetch("SELECT * from servers")
     await conn.close()
@@ -62,6 +70,7 @@ async def get_servers():
 
 
 async def get_servers_stats():
+    """Описание функции get_servers_stats."""
     conn: Connection = await get_conn()
     rows = await conn.fetch("""SELECT servers.server_id, server_ip, count(device_id) as devices_count, country_code, is_active, max_devices
 from servers
@@ -73,6 +82,7 @@ group by servers.server_id, country_code;""")
 
 
 async def set_server_status(server_id, status):
+    """Описание функции set_server_status."""
     conn: Connection = await get_conn()
     await conn.execute("UPDATE servers SET is_active = $1 WHERE green_vpn.public.servers.server_id = $2", status,
                        server_id)

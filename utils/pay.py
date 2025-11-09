@@ -1,3 +1,5 @@
+"""Модуль pay содержит служебные функции приложения."""
+
 import binascii
 import hashlib
 import hmac
@@ -115,6 +117,7 @@ def usd_to_rub(amount):
 
 
 def get_pay_methods(order_id, rub_amount, dollar_amount, user_id, for_device=False):
+    """Описание функции get_pay_methods."""
     url_payment_freekassa = create_payment_freekassa(order_id, rub_amount)
     url_payment_streampay = create_payment_streampay(order_id, rub_amount, user_id)
     url_payment_yookassa = create_payment_yookassa(order_id, rub_amount, for_device)
@@ -137,6 +140,7 @@ def get_pay_methods(order_id, rub_amount, dollar_amount, user_id, for_device=Fal
 
 # Cryptomus
 def generate_headers(data: str) -> dict[str, str]:
+    """Описание функции generate_headers."""
     sign = hashlib.md5(
         (base64.b64encode(data.encode("utf-8")).decode("utf-8") + API_KEY).encode("utf-8")
     ).hexdigest()
@@ -145,6 +149,7 @@ def generate_headers(data: str) -> dict[str, str]:
 
 
 def create_payment_yookassa(order_id, amount, for_device):
+    """Описание функции create_payment_yookassa."""
     data = {
         "amount": {
             "value": amount,
@@ -177,6 +182,7 @@ def create_payment_yookassa(order_id, amount, for_device):
 
 
 def create_payment_cryptomus(order_id: int, amount: float, currency: str = "USD") -> str:
+    """Описание функции create_payment_cryptomus."""
     payload = json.dumps({
         "amount": f"{amount:.2f}",
         "order_id": f"ORDER-{order_id}",
@@ -208,6 +214,7 @@ def create_payment_cryptomus(order_id: int, amount: float, currency: str = "USD"
 
 
 def create_payment_streampay(order_id, amount, user_id):
+    """Описание функции create_payment_streampay."""
     req_content = json.dumps(dict(
         store_id=391,  # integer
         customer=str(user_id),  # string
@@ -233,6 +240,7 @@ def create_payment_streampay(order_id, amount, user_id):
 
 
 def create_payment_yoomoney(order_id, amount):
+    """Описание функции create_payment_yoomoney."""
     quickpay = Quickpay(
         receiver="4100118686360890",
         quickpay_form="shop",
@@ -245,6 +253,7 @@ def create_payment_yoomoney(order_id, amount):
 
 
 def create_payment_lava(order_id, amount):
+    """Описание функции create_payment_lava."""
     endpoint = "https://api.lava.ru/business/invoice/create"
     payload = {
         "shopId": shop_id_lava,
@@ -264,6 +273,7 @@ def create_payment_lava(order_id, amount):
 
 
 def create_payment_freekassa(order_id, amount):
+    """Описание функции create_payment_freekassa."""
     md5 = hashlib.md5()
     md5.update(
         f'{freekassa_shop_id}:{amount}:{freekassa_secret1}:RUB:{order_id}'.encode('utf-8'))
@@ -273,6 +283,7 @@ def create_payment_freekassa(order_id, amount):
 
 
 def withdraw_to_phone(amount, phone, bank_id):
+    """Описание функции withdraw_to_phone."""
     with open('/var/cache/cbr/daily_json.js') as data_file:
         data = json.load(data_file)
     rub_amount = int(float(amount) * float(data['Valute']['USD']['Value']))
@@ -305,6 +316,7 @@ def withdraw_to_phone(amount, phone, bank_id):
 
 
 async def create_pay_week_one_rub(bot, user_id, mailing_id):
+    """Описание функции create_pay_week_one_rub."""
     order = await db.add_order(user_id=user_id, order_type="device", price=0, days=7)
     order_id = order["order_id"]
     await db.set_order_fields(order_id, {"mailing_id": mailing_id})
@@ -430,4 +442,3 @@ async def pay_process(bot: Bot, order_id: int, marzban, yookassa_payment_method=
 
     # ✅ Отмечаем заказ как оплаченный
     await db.set_is_paid(order_id, True, payment_system="auto")
-

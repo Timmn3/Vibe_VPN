@@ -1,3 +1,5 @@
+"""Модуль admin_send содержит служебные функции приложения."""
+
 # admin_send.py — рассылка без NATS/JetStream, отправка напрямую из админ-бота
 from __future__ import annotations
 
@@ -65,6 +67,7 @@ async def set_state(bot: Bot, state: FSMContext, state_id: str, msg_id: Optional
 
 @dp.message_handler(commands="mailing", is_admin=True)
 async def enter_text(message: Message, state: FSMContext):
+    """Описание функции enter_text."""
     await set_state(message.bot, state, "text")
 
 
@@ -73,6 +76,7 @@ async def enter_text(message: Message, state: FSMContext):
     is_admin=True, text="cancel"
 )
 async def cancel_mailing(call: CallbackQuery, state: FSMContext):
+    """Описание функции cancel_mailing."""
     await call.message.answer("Настройка рассылки отменена", reply_markup=user_kb.menu)
     await state.finish()
 
@@ -82,6 +86,7 @@ async def cancel_mailing(call: CallbackQuery, state: FSMContext):
     text="back", is_admin=True
 )
 async def back_step(call: CallbackQuery, state: FSMContext):
+    """Описание функции back_step."""
     current_state = (await state.get_state()).split(":")[1]
     if current_state == "photo":
         await set_state(call.bot, state, "text", call.message.message_id)
@@ -106,17 +111,20 @@ async def back_step(call: CallbackQuery, state: FSMContext):
 
 @dp.message_handler(state=Mailing.text, is_admin=True)
 async def set_text(message: Message, state: FSMContext):
+    """Описание функции set_text."""
     await state.update_data(text=message.html_text)
     await set_state(message.bot, state, "photo")
 
 
 @dp.callback_query_handler(state=Mailing.photo, text="no_photo", is_admin=True)
 async def skip_photo(call: CallbackQuery, state: FSMContext):
+    """Описание функции skip_photo."""
     await set_state(call.bot, state, "btn_type", call.message.message_id)
 
 
 @dp.message_handler(state=Mailing.photo, content_types="photo", is_admin=True)
 async def set_photo(message: Message, state: FSMContext):
+    """Описание функции set_photo."""
     if message.photo:
         await state.update_data(photo=message.photo[-1].file_id)
         await set_state(message.bot, state, "btn_type")
@@ -126,6 +134,7 @@ async def set_photo(message: Message, state: FSMContext):
 
 @dp.callback_query_handler(state=Mailing.btn_type, is_admin=True)
 async def set_btn_type(call: CallbackQuery, state: FSMContext):
+    """Описание функции set_btn_type."""
     await state.update_data(btn_type=call.data)
     if call.data == "no_btn":
         await set_state(call.bot, state, "users", call.message.message_id)
@@ -135,6 +144,7 @@ async def set_btn_type(call: CallbackQuery, state: FSMContext):
 
 @dp.message_handler(state=Mailing.btn_text, is_admin=True)
 async def set_btn_text(message: Message, state: FSMContext):
+    """Описание функции set_btn_text."""
     await state.update_data(btn_text=message.text)
     data = await state.get_data()
     if data["btn_type"] == "week_one_rub":
@@ -145,6 +155,7 @@ async def set_btn_text(message: Message, state: FSMContext):
 
 @dp.message_handler(state=Mailing.btn_url, is_admin=True)
 async def set_btn_url(message: Message, state: FSMContext):
+    """Описание функции set_btn_url."""
     btn_url = message.text
     try:
         # Быстрая проверка валидности ссылки через inline-кнопку
@@ -158,6 +169,7 @@ async def set_btn_url(message: Message, state: FSMContext):
 
 @dp.callback_query_handler(state=Mailing.users, is_admin=True)
 async def choose_users(call: CallbackQuery, state: FSMContext):
+    """Описание функции choose_users."""
     user_type = call.data
     if user_type not in ["all", "with_vpn", "without_vpn"]:
         return
@@ -204,6 +216,7 @@ async def choose_users(call: CallbackQuery, state: FSMContext):
 
 @dp.callback_query_handler(text="test_week_one_rub", is_admin=True, state="*")
 async def test_week_one_rub(call: CallbackQuery, state: FSMContext):
+    """Описание функции test_week_one_rub."""
     await call.answer("Здесь будет неделя за рубль", show_alert=True)
 
 
@@ -301,5 +314,6 @@ async def start_direct_broadcast(call: CallbackQuery, state: FSMContext):
 # Команда отмены рассылки (теперь просто уведомляет, т.к. очереди нет)
 @dp.message_handler(commands="cancel_mailing", is_admin=True)
 async def cancel_noqueue(message: Message, state: FSMContext):
+    """Описание функции cancel_noqueue."""
     await state.finish()
     await message.answer("Очереди больше нет — рассылка идёт напрямую. Текущая настройка мастера сброшена.")

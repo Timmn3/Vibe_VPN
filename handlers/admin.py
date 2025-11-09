@@ -1,3 +1,5 @@
+"""Модуль admin содержит служебные функции приложения."""
+
 from aiogram.types import Message, CallbackQuery
 from aiogram.dispatcher import FSMContext
 from marzban import UserModify
@@ -31,16 +33,19 @@ SERVER_STATUS_EMOJI = {
 
 @dp.message_handler(is_admin=True, content_types="photo")
 async def photo_id(message: Message):
+    """Описание функции photo_id."""
     await message.answer(message.photo[-1].file_id)
 
 
 @dp.message_handler(is_admin=True, content_types="video")
 async def video_id(message: Message):
+    """Описание функции video_id."""
     await message.answer(message.video.file_id)
 
 
 @dp.message_handler(is_admin=True, commands='removefreemoney')
 async def removefreemoney(message: Message):
+    """Описание функции removefreemoney."""
     money_url_id = message.get_args()
     money_url = await db.get_money_url(money_url_id)
     if money_url is None:
@@ -51,6 +56,7 @@ async def removefreemoney(message: Message):
 
 @dp.message_handler(is_admin=True, commands='freemoney')
 async def freemoney(message: Message):
+    """Описание функции freemoney."""
     try:
         amount = int(message.get_args().split(" ")[0])
         limit = int(message.get_args().split(" ")[1])
@@ -63,6 +69,7 @@ async def freemoney(message: Message):
 
 @dp.message_handler(is_admin=True, commands='addpromo')
 async def add_promo(message: Message):
+    """Описание функции add_promo."""
     try:
         promo = message.get_args().split(" ")[0].lower()
         days = int(message.get_args().split(" ")[1])
@@ -79,6 +86,7 @@ async def add_promo(message: Message):
 
 @dp.message_handler(is_admin=True, commands='removepromo')
 async def remove_promo(message: Message):
+    """Описание функции remove_promo."""
     try:
         promo = message.get_args().split(" ")[0]
     except (ValueError, IndexError):
@@ -89,6 +97,7 @@ async def remove_promo(message: Message):
 
 @dp.message_handler(is_admin=True, commands='limitpromo')
 async def limit_promo_request(message: Message):
+    """Описание функции limit_promo_request."""
     try:
         limit = int(message.get_args())
     except (ValueError, IndexError):
@@ -98,6 +107,7 @@ async def limit_promo_request(message: Message):
 
 @dp.message_handler(is_admin=True, commands='expire')
 async def remove_promo(message: Message, marzban):
+    """Описание функции remove_promo."""
     try:
         args = message.get_args().split(" ", maxsplit=1)
         user_id = int(args[0])
@@ -116,6 +126,7 @@ async def remove_promo(message: Message, marzban):
 
 @dp.message_handler(is_admin=True, commands='stats')
 async def stats_request(message: Message):
+    """Описание функции stats_request."""
     users = await db.get_users()
     orders = await db.get_orders()
     paid_orders = await db.get_is_paid_orders(True)
@@ -183,6 +194,7 @@ async def servers_stats(call: CallbackQuery):
 
 @dp.callback_query_handler(is_admin=True, text="devices_stats")
 async def devices_stats(call: CallbackQuery):
+    """Описание функции devices_stats."""
     devices = await db.get_devices_stats()
     msg = "Активные ВПН соединения:\n\n"
     for device in devices:
@@ -195,6 +207,7 @@ async def devices_stats(call: CallbackQuery):
 
 @dp.callback_query_handler(is_admin=True, text="ref_stats")
 async def ref_stats(call: CallbackQuery):
+    """Описание функции ref_stats."""
     stats = await db.get_ref_stats()
     msg = "Реферальная статистика:\n\n"
     for user in stats[:50]:
@@ -205,6 +218,7 @@ async def ref_stats(call: CallbackQuery):
 
 @dp.callback_query_handler(is_admin=True, text="txt_ref_stats")
 async def txt_ref_stats(call: CallbackQuery):
+    """Описание функции txt_ref_stats."""
     stats = await db.get_ref_stats()
     msg = "Реферальная статистика:\n\n"
     for user in stats:
@@ -217,6 +231,7 @@ async def txt_ref_stats(call: CallbackQuery):
 
 @dp.callback_query_handler(is_admin=True, text="promo_stats")
 async def promo_stats(call: CallbackQuery):
+    """Описание функции promo_stats."""
     stats = await db.get_promo_stats()
     msg = "Промокоды:\n\n"
     for promo in stats:
@@ -230,6 +245,7 @@ async def promo_stats(call: CallbackQuery):
 
 @dp.callback_query_handler(is_admin=True, text="urls_stats")
 async def urls_stats(call: CallbackQuery):
+    """Описание функции urls_stats."""
     stats = await db.get_money_urls_stats()
     msg = "Бонус ссылки:\n\n"
     for i, money_url in enumerate(stats):
