@@ -1,0 +1,52 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+*.manifest
+*.spec
+
+# --- Virtual environment ---
+.venv/
+venv/
+env/
+ENV/
+
+# --- IDE ---
+# PyCharm
+.idea/
+.vscode/
+
+# --- Logs, caches, reports ---
+logs/
+*.log
+*.tmp
+*.bak
+*.swp
+
+# --- System files ---
+.DS_Store
+Thumbs.db
+
+# --- Local data and configs ---
+settings.ini
+*.db
+*.sqlite3
+*.json
+
+# --- Dependencies ---
+*.lock
+*.cache/
+
+# --- Build, dist, packaging ---
+build/
+dist/
+*.tar.gz
+
+# --- Temporary scripts or data ---
+/__pycache__/
+/tests/__pycache__/
+/*.pid

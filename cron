@@ -1,0 +1,6 @@
+*/10 * * * * cd /root/green_vpn && venv/bin/python3 check_notify_device.py
+*/10 * * * * cd /root/green_vpn && venv/bin/python3 expire_keys_delete.py
+*/10 * * * * cd /root/green_vpn && venv/bin/python3 check_device.py
+*/10 * * * * cd /root/green_vpn && venv/bin/python3 check_servers.py
+0 0 * * * cd /root/green_vpn && venv/bin/python3 today_limit_resetter.py
+*/10 * * * * cd /root/green_vpn && venv/bin/python3 check_device_autopay.py

@@ -1,0 +1,61 @@
+import json
+import json
+import uuid
+
+import aiohttp
+from aiohttp import ClientTimeout
+import logging
+from config_parser import vless_password, vless_username
+
+
+class VLess:
+    def __init__(self, server_ip):
+        self.cookies = None
+        self.base_url = "http://" + server_ip + ":2154"
+
+    async def request(self, method, url, **kwargs):
+        async with aiohttp.ClientSession() as session:
+            for i in range(5):
+                try:
+                    async with session.request(method, self.base_url + url, timeout=ClientTimeout(5), **kwargs) as resp:
+                        return resp
+                except Exception as e:
+                    logging.info(f"{e}")
+                    continue
+
+    @classmethod
+    async def create(cls, server_ip):
+        self = VLess(server_ip)
+        data = await self.request("POST", "/login", data={"username": vless_username, "password": vless_password})
+        if not data:
+            data = await self.request("POST", "/login", data={"username": vless_username, "password": vless_password})
+        if not data:
+            return "error"
+        self.cookies = {"3x-ui": data.cookies.get("3x-ui")}
+        return self
+
+    async def create_client(self, device_id, inbound_id):
+        user_id = str(uuid.uuid4())
+        async with aiohttp.ClientSession() as session:
+            async with session.post(
+                    f"{self.base_url}/panel/api/inbounds/addClient",
+                    cookies=self.cookies,
+                    timeout=ClientTimeout(5),
+                    json={"id": inbound_id, "settings": json.dumps({"clients": [{
+                        "id": user_id,
+                        "flow": "",
+                        "email": "w" + str(device_id),
+                        "limitIp": 0,
+                        "totalGB": 0,
+                        "expiryTime": 0,
+                        "enable": True,
+                        "tgId": "",
+                        "subId": "",
+                        "reset": 0
+                    }]})},
+            ) as resp:
+                print(resp.status)
+        return user_id
+
+    async def delete_client(self, vless_id, inbound_id):
+        await self.request("POST", f"/panel/api/inbounds/{inbound_id}/delClient/{vless_id}", json={}, cookies=self.cookies)
