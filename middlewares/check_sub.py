@@ -33,7 +33,12 @@ class CheckSubMiddleware(BaseMiddleware):
 
         try:
             if update.message.text and '/start' in update.message.text:
-                await update.bot.send_message(user_id, "<b>Готовим VPN для вас, подождите...</b>", reply_markup=user_kb.menu)
+                preparing_message = await update.bot.send_message(
+                    user_id,
+                    "<b>Готовим VPN для вас, подождите...</b>",
+                    reply_markup=user_kb.menu
+                )
+                data["preparing_message"] = preparing_message
                 return
         except AttributeError:
             pass
