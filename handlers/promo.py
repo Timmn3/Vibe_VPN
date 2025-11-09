@@ -10,8 +10,8 @@ from marzban import UserModify
 
 import database as db
 import keyboards.user as user_kb
-from config_parser import FileIDs, marzban_user_prefix
-from create_bot import dp
+from core.config_parser import FileIDs, marzban_user_prefix
+from core.create_bot import dp
 from utils import time_funcs, devices as device_utils, pay as pay_utils, vpn, user_vpn as user_vpn_utils
 from states.user import UsePromo
 from utils.pay import create_pay_week_one_rub

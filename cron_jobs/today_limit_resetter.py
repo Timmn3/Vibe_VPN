@@ -2,7 +2,7 @@ import asyncio
 
 import asyncpg
 
-from config_parser import DB
+from core.config_parser import DB
 
 
 async def main():

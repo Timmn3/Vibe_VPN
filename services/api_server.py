@@ -7,9 +7,9 @@ from fastapi import FastAPI, Request, HTTPException
 from pydantic import BaseModel
 
 import database as db
-from config_parser import cryptomus_secret1
-from create_bot import bot
-from create_marzban import marzban_obj
+from core.config_parser import cryptomus_secret1
+from core.create_bot import bot
+from core.create_marzban import marzban_obj
 from utils import pay as pay_utils
 
 app = FastAPI()

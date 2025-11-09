@@ -3,8 +3,8 @@ import logging
 from datetime import timedelta, datetime
 
 import database as db
-from config_parser import FileIDs
-from create_bot import bot
+from core.config_parser import FileIDs
+from core.create_bot import bot
 from keyboards import user as user_kb
 from utils import vpn
 

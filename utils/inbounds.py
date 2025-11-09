@@ -1,7 +1,7 @@
 from typing import Optional, Dict, List
 
 import database as db
-from config_parser import vless_tags  # {"NL": "VLESS TCP REALITY NL", ...}
+from core.config_parser import vless_tags  # {"NL": "VLESS TCP REALITY NL", ...}
 
 async def pick_inbound_tag_by_db() -> Optional[str]:
     """

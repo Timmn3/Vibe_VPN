@@ -5,7 +5,7 @@ import uuid
 import aiohttp
 from aiohttp import ClientTimeout
 import logging
-from config_parser import vless_password, vless_username
+from core.config_parser import vless_password, vless_username
 
 
 class VLess:

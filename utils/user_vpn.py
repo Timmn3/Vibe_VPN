@@ -5,7 +5,7 @@ from marzban import ProxySettings, UserCreate, UserModify
 from database import get_devices_by_user_id, get_free_server, add_device
 from utils.inbounds import pick_inbound_tag_by_db
 import database as db
-from config_parser import FileIDs, marzban_user_prefix, CODER, vless_tags
+from core.config_parser import FileIDs, marzban_user_prefix, CODER, vless_tags
 from keyboards import user as user_kb
 from utils import time_funcs
 

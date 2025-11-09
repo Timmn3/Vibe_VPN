@@ -1,6 +1,6 @@
 import base64, httpx, hashlib
 import database as db
-from config_parser import SERVER_URL
+from core.config_parser import SERVER_URL
 
 
 def _urlsafe_b64_nopad(s: str) -> str:

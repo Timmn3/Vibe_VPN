@@ -2,12 +2,12 @@ import asyncio
 import logging
 from datetime import datetime
 from utils.inbounds import pick_inbound_tag_by_db
-from config_parser import vless_tags
+from core.config_parser import vless_tags
 from marzban import UserModify, UserCreate, ProxySettings
 import httpx
 import database as db
-from config_parser import marzban_user_prefix
-from create_marzban import marzban_obj
+from core.config_parser import marzban_user_prefix
+from core.create_marzban import marzban_obj
 from utils.user_vpn import get_marzban_username
 
 

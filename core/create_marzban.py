@@ -1,6 +1,6 @@
 from marzban import MarzbanAPI, MarzbanTokenCache
 
-from config_parser import marzban_username, marzban_password, SERVER_URL
+from .config_parser import marzban_username, marzban_password, SERVER_URL
 
 api = MarzbanAPI(base_url=f"https://{SERVER_URL}")
 marzban_obj = {

@@ -1,7 +1,7 @@
 from aiogram.contrib.fsm_storage.memory import MemoryStorage
 from aiogram.dispatcher import Dispatcher
 
-from config_parser import TOKEN, SERVER_URL
+from .config_parser import TOKEN, SERVER_URL
 from aiogram import Bot
 import logging
 
@@ -10,7 +10,7 @@ import middlewares
 import urllib3
 
 from marzban import MarzbanAPI, MarzbanTokenCache
-from config_parser import marzban_username, marzban_password
+from .config_parser import marzban_username, marzban_password
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 

@@ -1,11 +1,11 @@
 from aiogram.types import BotCommand
 from aiogram.utils import executor
-from config_parser import YOOKASSA_SHOP_ID, YOOKASSA_TOKEN, ADMINS
-from create_bot import dp, bot
+from core.config_parser import YOOKASSA_SHOP_ID, YOOKASSA_TOKEN, ADMINS
+from core.create_bot import dp, bot
 import database as db
 import handlers
 from yookassa import Configuration
-from create_marzban import marzban_obj
+from core.create_marzban import marzban_obj
 
 Configuration.configure(YOOKASSA_SHOP_ID, YOOKASSA_TOKEN)
 

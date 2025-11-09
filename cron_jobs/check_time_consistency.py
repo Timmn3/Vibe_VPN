@@ -5,8 +5,8 @@ from datetime import datetime
 from marzban import UserModify
 
 import database as db
-from config_parser import marzban_user_prefix
-from create_marzban import marzban_obj
+from core.config_parser import marzban_user_prefix
+from core.create_marzban import marzban_obj
 from utils.user_vpn import get_marzban_username
 
 

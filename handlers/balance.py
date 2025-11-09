@@ -9,7 +9,7 @@ from aiogram.types import CallbackQuery, Message, PreCheckoutQuery, LabeledPrice
 import database as db
 import keyboards.user as user_kb
 from states.user import OtherTopUp
-from create_bot import dp
+from core.create_bot import dp
 from utils import time_funcs, devices as device_utils, pay as pay_utils, vpn
 
 

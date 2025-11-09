@@ -7,8 +7,8 @@ from nats.js import JetStreamContext
 
 import database as db
 import keyboards.user as user_kb
-from config_parser import FileIDs
-from create_bot import dp
+from core.config_parser import FileIDs
+from core.create_bot import dp
 from handlers.account import account_menu
 from utils import vpn
 

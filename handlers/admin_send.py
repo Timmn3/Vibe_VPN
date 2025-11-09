@@ -13,7 +13,7 @@ import aiogram.utils.exceptions
 import database as db
 import keyboards.admin as admin_kb
 import keyboards.user as user_kb
-from create_bot import dp
+from core.create_bot import dp
 from states.admin import Mailing
 
 # Карта состояний мастера рассылки

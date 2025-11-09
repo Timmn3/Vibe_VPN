@@ -3,9 +3,9 @@ from aiogram.dispatcher import FSMContext
 from marzban import UserModify
 
 import keyboards.admin as admin_kb
-from config_parser import marzban_user_prefix, servers_stats_token, BOT_URL, SERVER_URL
+from core.config_parser import marzban_user_prefix, servers_stats_token, BOT_URL, SERVER_URL
 from states.admin import Mailing
-from create_bot import dp
+from core.create_bot import dp
 import asyncio
 from utils import other as other_utils
 import database as db
@@ -14,9 +14,9 @@ import aiohttp
 
 from aiogram.types import Message
 
-from config_parser import SERVER_URL
+from core.config_parser import SERVER_URL
 import httpx
-from create_bot import dp
+from core.create_bot import dp
 import database as db
 from utils.servers_stats import get_servers_stats_text
 from utils.user_vpn import get_marzban_username

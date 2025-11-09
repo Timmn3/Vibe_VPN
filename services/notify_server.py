@@ -3,7 +3,7 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.jobstores.base import ConflictingIdError
 from datetime import datetime, timedelta
 
-from create_bot import bot
+from core.create_bot import bot
 import uvicorn
 
 app = FastAPI()

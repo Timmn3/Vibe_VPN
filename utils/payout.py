@@ -3,7 +3,7 @@ import base64
 import json
 import uuid
 import requests
-from config_parser import cryptomus_shop_id as MERCHANT_UUID, cryptomus_secret_payout1 as API_PAYOUT_KEY, callback_payout_url
+from core.config_parser import cryptomus_shop_id as MERCHANT_UUID, cryptomus_secret_payout1 as API_PAYOUT_KEY, callback_payout_url
 
 def generate_payout_headers(data: str) -> dict[str, str]:
     sign = hashlib.md5(

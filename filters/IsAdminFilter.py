@@ -3,7 +3,7 @@ from typing import Union
 from aiogram import types
 from aiogram.dispatcher.filters import BoundFilter
 
-from config_parser import ADMINS
+from core.config_parser import ADMINS
 import database as db
 
 

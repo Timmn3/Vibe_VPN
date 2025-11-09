@@ -112,11 +112,11 @@ async def send_batch(bot: Bot, user_ids: Iterable[int]) -> tuple[int, int]:
 async def main():
     # Инициализация бота
     if USE_SUPPORT_BOT:
-        from config_parser import token_support_bot  # settings.ini
+        from core.config_parser import token_support_bot  # settings.ini
         bot = Bot(token=token_support_bot, parse_mode="HTML")
     else:
         # используем основного бота из проекта
-        from create_bot import bot  # уже сконфигурированный бот
+        from core.create_bot import bot  # уже сконфигурированный бот
         # Важно: этот bot создаётся в create_bot.py и шарится приложением
 
     # Загрузка когорты

@@ -1,7 +1,7 @@
 import logging
 from aiogram import Bot, Dispatcher, types
 from aiogram.utils import executor
-from config_parser import TOKEN
+from core.config_parser import TOKEN
 
 logging.basicConfig(level=logging.INFO)
 bot = Bot(token=TOKEN)

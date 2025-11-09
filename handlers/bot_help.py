@@ -4,8 +4,8 @@ from aiogram.types import Message, CallbackQuery
 
 import database as db
 import keyboards.user as user_kb
-from config_parser import FileIDs
-from create_bot import dp
+from core.config_parser import FileIDs
+from core.create_bot import dp
 from utils import vpn
 
 from utils import time_funcs, devices as device_utils

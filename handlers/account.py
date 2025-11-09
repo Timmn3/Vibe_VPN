@@ -6,8 +6,8 @@ from aiogram.types import Message, CallbackQuery
 
 import database as db
 import keyboards.user as user_kb
-from config_parser import FileIDs, corporate_tariffs, SERVER_URL
-from create_bot import dp
+from core.config_parser import FileIDs, corporate_tariffs, SERVER_URL
+from core.create_bot import dp
 from handlers.buy_vpn import buy_vpn_menu
 from utils import time_funcs, user_vpn as user_vpn_utils
 
