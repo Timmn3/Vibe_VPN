@@ -1,3 +1,5 @@
+"""Напоминание пользователям о скором завершении оплаченного периода VPN."""
+
 import asyncio
 import logging
 from datetime import timedelta, datetime
@@ -12,6 +14,10 @@ EXTEND_PRICE = 4
 
 
 async def main():
+    """
+    Отправить пользователям сообщение с предложением продлить подписку за день до окончания.
+    В случае успеха отметка о уведомлении ставится в базе.
+    """
     user_vpns = await db.get_user_vpn_one_day_expired_sub_time()
     for user_vpn in user_vpns:
         try:

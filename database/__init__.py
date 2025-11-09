@@ -1,3 +1,5 @@
+"""Упрощённый доступ к слоям работы с базой данных приложения."""
+
 from .base import get_conn
 from .models import create_models
 from .user import *

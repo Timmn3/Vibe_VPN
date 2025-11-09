@@ -1,3 +1,5 @@
+"""Модуль notify_server содержит служебные функции приложения."""
+
 from fastapi import FastAPI
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.jobstores.base import ConflictingIdError
@@ -11,6 +13,7 @@ scheduler = AsyncIOScheduler()
 
 
 async def hint_notify(user_id):
+    """Описание функции hint_notify."""
     await bot.send_message(chat_id=user_id,
                            text="""
 ✅<b>Полезные советы</b>
@@ -27,11 +30,13 @@ async def hint_notify(user_id):
 
 @app.on_event('startup')
 def init_scheduler():
+    """Описание функции init_scheduler."""
     scheduler.start()
 
 
 @app.post('/hint/{user_id}')
 async def hint_notify_request(user_id: int):
+    """Описание функции hint_notify_request."""
     run_date = datetime.now() + timedelta(minutes=20)
     # run_date = datetime.now() + timedelta(seconds=20)
     try:

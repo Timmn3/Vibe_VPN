@@ -1,3 +1,5 @@
+"""Модуль __init__ содержит служебные функции приложения."""
+
 from handlers import user
 from handlers import admin
 from handlers import buy_vpn

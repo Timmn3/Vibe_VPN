@@ -1,3 +1,5 @@
+"""Модуль mailing_worker содержит служебные функции приложения."""
+
 # mailing_worker.py — прямой режим рассылки без NATS
 from __future__ import annotations
 
@@ -49,6 +51,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
 
 
 def build_keyboard() -> Optional[InlineKeyboardMarkup]:
+    """Описание функции build_keyboard."""
     if not BUTTON:
         return None
     kb = InlineKeyboardMarkup()
@@ -84,6 +87,7 @@ async def load_cohort() -> List[int]:
 
 
 async def send_batch(bot: Bot, user_ids: Iterable[int]) -> tuple[int, int]:
+    """Описание функции send_batch."""
     sent = 0
     failed = 0
     kb = build_keyboard()
@@ -111,6 +115,7 @@ async def send_batch(bot: Bot, user_ids: Iterable[int]) -> tuple[int, int]:
 
 async def main():
     # Инициализация бота
+    """Описание функции main."""
     if USE_SUPPORT_BOT:
         from core.config_parser import token_support_bot  # settings.ini
         bot = Bot(token=token_support_bot, parse_mode="HTML")

@@ -1,3 +1,5 @@
+"""Создание или восстановление ссылок подписок для пользователей без актуального URL."""
+
 import asyncio
 import logging
 from datetime import datetime
@@ -13,6 +15,8 @@ from utils.user_vpn import get_marzban_username
 
 # Настройка логирования
 def setup_logging():
+    """Настроить логирование в файл и консоль для отслеживания работы скрипта."""
+
     log_filename = f"logs/check_null_sub_url_{datetime.now().strftime('%Y%m%d')}.log"
 
     logging.basicConfig(
@@ -27,6 +31,10 @@ def setup_logging():
 
 
 async def main():
+    """
+    Найти пользователей без ссылки подписки и создать её через Marzban.
+    При необходимости пользователи создаются заново с подходящими inbound-тегами.
+    """
     logger = setup_logging()
     logger.info("Начало работы скрипта")
 
@@ -46,7 +54,7 @@ async def main():
 
                         tag = await pick_inbound_tag_by_db()
                         if not tag:
-                            tag = list(vless_tags.values())[0]  # fallba
+                            tag = list(vless_tags.values())[0]  # Резервный тег, если данные БД пусты
 
                         new_user = UserCreate(
                             username=marzban_username,

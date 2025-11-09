@@ -1,3 +1,5 @@
+"""Модуль balance содержит служебные функции приложения."""
+
 import json
 
 import requests
@@ -15,11 +17,13 @@ from utils import time_funcs, devices as device_utils, pay as pay_utils, vpn
 
 @dp.pre_checkout_query_handler()
 async def approve_order(pre_checkout_query: PreCheckoutQuery):
+    """Описание функции approve_order."""
     await pre_checkout_query.bot.answer_pre_checkout_query(pre_checkout_query.id, ok=True)
 
 
 @dp.message_handler(content_types="successful_payment")
 async def process_successful_payment(message: Message, marzban):
+    """Описание функции process_successful_payment."""
     order_id = int(message.successful_payment.invoice_payload)
     await pay_utils.pay_process(message.bot, order_id, marzban, payment_system="stars")
     await db.set_order_fields(order_id, {"amount": message.successful_payment.total_amount})

@@ -1,3 +1,5 @@
+"""Модуль api_server содержит служебные функции приложения."""
+
 import base64
 import hashlib
 import json
@@ -16,23 +18,27 @@ app = FastAPI()
 
 
 class LavaWebhook(BaseModel):
+    """Описание класса LavaWebhook."""
     order_id: str
     status: str
 
 
 class PayOKWebhook(BaseModel):
+    """Описание класса PayOKWebhook."""
     payment_id: str
     amount: float
 
 
 @app.get('/api/pay/freekassa')
 async def check_pay_freekassa(MERCHANT_ORDER_ID):
+    """Описание функции check_pay_freekassa."""
     await pay_utils.pay_process(bot, int(MERCHANT_ORDER_ID), marzban_obj)
     return 'YES'
 
 
 @app.post('/api/pay/yookassa')
 async def yookassa_request(request: Request):
+    """Описание функции yookassa_request."""
     data = await request.json()
     print(data)
     order_id = int(float(data["object"]["metadata"]["order_id"]))
@@ -54,6 +60,7 @@ async def yookassa_request(request: Request):
 
 @app.post('/api/pay/streampay')
 async def check_pay_streampay(request: Request):
+    """Описание функции check_pay_streampay."""
     data = await request.json()
     print(data)
     if data["status"] != "success":
@@ -65,6 +72,7 @@ async def check_pay_streampay(request: Request):
 
 @app.post('/api/pay/cryptomus')
 async def check_pay_cryptomus(request: Request):
+    """Описание функции check_pay_cryptomus."""
     data = await request.json()
     print(data)
     required_fields = ["sign", "order_id", "status", "amount"]
@@ -100,6 +108,7 @@ async def check_pay_cryptomus(request: Request):
 
 @app.post('/api/payout/cryptomus')
 async def check_payout_cryptomus(request: Request):
+    """Описание функции check_payout_cryptomus."""
     data = await request.json()
     print(f"[DEBUG] Received Payload: {data}")
 

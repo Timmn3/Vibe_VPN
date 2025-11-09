@@ -1,3 +1,5 @@
+"""Обработка автопродлений подписок и отключение пользователей после лимита попыток."""
+
 import asyncio
 import json
 from datetime import timedelta, datetime
@@ -13,10 +15,16 @@ Configuration.configure(YOOKASSA_SHOP_ID, YOOKASSA_TOKEN)
 
 
 async def disable_user_vpn(user_id, tariff):
+    """Отключить VPN-подписку пользователя после исчерпания попыток автоплатежа."""
+
     await db.set_user_vpn_status(user_id, tariff, 'disabled')
 
 
 async def main():
+    """
+    Попытаться продлить подписки пользователей с автоплатежом.
+    Создаёт платёж в YooKassa и ограничивает частоту повторных попыток.
+    """
     user_vpns = await db.get_user_vpn_expired_sub_time_autopay()
     print(user_vpns)
     for user_vpn in user_vpns:
@@ -40,6 +48,7 @@ async def main():
         order_id = order["order_id"]
         with open('/var/cache/cbr/daily_json.js') as data_file:
             data = json.load(data_file)
+        # Пересчитываем стоимость в рубли по текущему курсу ЦБ РФ
         rub_amount = int(order["price"] * float(data['Valute']['USD']['Value']))
         data = {
             "amount": {

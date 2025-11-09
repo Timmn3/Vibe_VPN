@@ -1,3 +1,5 @@
+"""Модуль partner содержит служебные функции приложения."""
+
 from io import BytesIO
 from urllib import parse
 
@@ -18,6 +20,7 @@ from utils.payout import create_payout_cryptomus
 
 
 async def partner_menu(bot: Bot, user_id, msg_id=None):
+    """Описание функции partner_menu."""
     partner_url = f"https://t.me/{BOT_URL}?start={user_id}"
     img = qrcode.make(partner_url)
     stream = BytesIO()
@@ -49,17 +52,20 @@ async def partner_menu(bot: Bot, user_id, msg_id=None):
         await bot.edit_message_caption(user_id, msg_id, caption=text, reply_markup=user_kb.get_partner(share_url))
 @dp.message_handler(text="🤝Партнерская программа", state="*")
 async def partner_menu_msg(message: Message, state: FSMContext):
+    """Описание функции partner_menu_msg."""
     await state.finish()
     await partner_menu(message.bot, message.from_user.id)
 
 
 @dp.callback_query_handler(text="back_to_partner")
 async def back_to_partner(call: CallbackQuery, state: FSMContext):
+    """Описание функции back_to_partner."""
     await partner_menu(call.bot, call.from_user.id, call.message.message_id)
 
 
 @dp.callback_query_handler(text="withdraw", state="*")
 async def withdraw(call: CallbackQuery, state: FSMContext):
+    """Описание функции withdraw."""
     await state.finish()
     user = await db.get_user(call.from_user.id)
     if user["partner_balance"] < 3:
@@ -75,6 +81,7 @@ async def withdraw(call: CallbackQuery, state: FSMContext):
 #region Cryptomus
 @dp.callback_query_handler(user_kb.withdraw_to_data.filter(deposit="crypto"))
 async def withdraw_to_crypto(call: CallbackQuery, state: FSMContext):
+    """Описание функции withdraw_to_crypto."""
     await call.message.edit_caption(
         "В какой криптовалюте вы хотите получить выплату?",
         reply_markup=user_kb.crypto_keyboard 
@@ -99,6 +106,7 @@ async def handle_crypto_currency(call: CallbackQuery, state: FSMContext):
 # Обработчик выбора сети
 @dp.callback_query_handler(Text(startswith="select_network:"), state=WithdrawCrypto.network)
 async def handle_crypto_network(call: CallbackQuery, state: FSMContext):
+    """Описание функции handle_crypto_network."""
     network = call.data.split(":")[1].upper()
     await state.update_data(network=network)
     
@@ -111,6 +119,7 @@ async def handle_crypto_network(call: CallbackQuery, state: FSMContext):
 # Обработчик для ввода адреса кошелька
 @dp.message_handler(state=WithdrawCrypto.address)
 async def handle_crypto_address(message: Message, state: FSMContext):
+    """Описание функции handle_crypto_address."""
     crypto_address = message.text.strip()
     if len(crypto_address) < 20:
         await message.answer("Введите корректный адрес крипто-кошелька.")
@@ -133,6 +142,7 @@ async def handle_crypto_address(message: Message, state: FSMContext):
 # Обработчик подтверждения вывода
 @dp.callback_query_handler(text="approve_withdraw_to_crypto", state=WithdrawCrypto.address)
 async def approve_withdraw_to_crypto(call: CallbackQuery, state: FSMContext):
+    """Описание функции approve_withdraw_to_crypto."""
     data = await state.get_data()
     user = await db.get_user(call.from_user.id)
 
@@ -185,6 +195,7 @@ async def approve_withdraw_to_crypto(call: CallbackQuery, state: FSMContext):
 
 @dp.callback_query_handler(user_kb.withdraw_to_data.filter())
 async def withdraw_to_data(call: CallbackQuery, state: FSMContext, callback_data: dict):
+    """Описание функции withdraw_to_data."""
     deposit = callback_data["deposit"]
     user = await db.get_user(call.from_user.id)
     if deposit == "balance":
@@ -200,6 +211,7 @@ async def withdraw_to_data(call: CallbackQuery, state: FSMContext, callback_data
 
 @dp.callback_query_handler(text="approve_withdraw_to_balance")
 async def approve_withdraw_to_balance(call: CallbackQuery, state: FSMContext):
+    """Описание функции approve_withdraw_to_balance."""
     user = await db.get_user(call.from_user.id)
     await db.update_user_balance(call.from_user.id, user["partner_balance"])
     await db.update_user_partner_balance(call.from_user.id, -user["partner_balance"])
@@ -208,6 +220,7 @@ async def approve_withdraw_to_balance(call: CallbackQuery, state: FSMContext):
 
 @dp.message_handler(state=WithdrawPhone.phone)
 async def withdraw_to_phone_state(message: Message, state: FSMContext):
+    """Описание функции withdraw_to_phone_state."""
     if len(message.text) == 11 and message.text.isdigit() and message.text[0] == "7":
         await state.update_data(phone=message.text)
         await message.answer("Выберите банк", reply_markup=user_kb.banks)
@@ -218,6 +231,7 @@ async def withdraw_to_phone_state(message: Message, state: FSMContext):
 
 @dp.callback_query_handler(Text(startswith="bank:"), state=WithdrawPhone.bank)
 async def approve_withdraw_to_balance(call: CallbackQuery, state: FSMContext):
+    """Описание функции approve_withdraw_to_balance."""
     bank_id = call.data.split(":")[1]
     bank_name = call.data.split(":")[2]
     await state.update_data(bank_id=bank_id)
@@ -231,6 +245,7 @@ async def approve_withdraw_to_balance(call: CallbackQuery, state: FSMContext):
 
 @dp.callback_query_handler(text="approve_withdraw_to_phone", state=WithdrawPhone.bank)
 async def approve_withdraw_to_bank(call: CallbackQuery, state: FSMContext):
+    """Описание функции approve_withdraw_to_bank."""
     return
     data = await state.get_data()
     user = await db.get_user(call.from_user.id)

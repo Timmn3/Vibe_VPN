@@ -1,3 +1,8 @@
+"""
+Создание экземпляров бота, диспетчера и подключение промежуточных слоёв.
+Также инициализирует клиента Marzban для управления VPN-пользователями.
+"""
+
 from aiogram.contrib.fsm_storage.memory import MemoryStorage
 from aiogram.dispatcher import Dispatcher
 

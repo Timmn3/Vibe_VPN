@@ -1,3 +1,5 @@
+"""Модуль buy_vpn содержит служебные функции приложения."""
+
 from datetime import timedelta
 
 import aiogram.utils.exceptions
@@ -15,6 +17,7 @@ from utils import time_funcs, user_vpn as user_vpn_utils, pay as pay_utils, vpn
 
 
 async def buy_vpn_menu(bot: Bot, user_id, msg_id=None, delete=False):
+    """Описание функции buy_vpn_menu."""
     user = await db.get_user(user_id)
     today_promo = await db.get_param("today_promo")
     limit_promo = await db.get_param("limit_promo")
@@ -38,18 +41,21 @@ async def buy_vpn_menu(bot: Bot, user_id, msg_id=None, delete=False):
 
 @dp.callback_query_handler(text="buy_vpn", state="*")
 async def buy_vpn_menu_call(call: CallbackQuery, state: FSMContext):
+    """Описание функции buy_vpn_menu_call."""
     await state.finish()
     await buy_vpn_menu(call.bot, call.from_user.id, call.message.message_id)
 
 
 @dp.message_handler(commands="connect", state="*")
 async def buy_vpn_menu_msg(message: Message, state: FSMContext):
+    """Описание функции buy_vpn_menu_msg."""
     await state.finish()
     await buy_vpn_menu(message.bot, message.from_user.id)
 
 
 @dp.callback_query_handler(Text(startswith="back_to_buy_vpn:"))
 async def back_to_buy_vpn(call: CallbackQuery, state: FSMContext):
+    """Описание функции back_to_buy_vpn."""
     order_type = call.data.split(":")[1]
     if order_type == "balance":
         await call.message.delete()
@@ -61,6 +67,7 @@ async def back_to_buy_vpn(call: CallbackQuery, state: FSMContext):
 
 @dp.callback_query_handler(user_kb.buy_vpn_period_data.filter())
 async def buy_vpn_period(call: CallbackQuery, state: FSMContext, callback_data: dict, marzban):
+    """Описание функции buy_vpn_period."""
     days = int(callback_data["days"])
     price = int(callback_data["price"])
     user = await db.get_user(call.from_user.id)
@@ -85,6 +92,7 @@ async def buy_vpn_period(call: CallbackQuery, state: FSMContext, callback_data: 
 
 @dp.callback_query_handler(user_kb.extend_period_data.filter())
 async def extend_period_data(call: CallbackQuery, state: FSMContext, callback_data: dict):
+    """Описание функции extend_period_data."""
     try:
         user_vpn = await db.get_user_vpn(call.from_user.id)
         if user_vpn is None:
@@ -104,11 +112,13 @@ async def extend_period_data(call: CallbackQuery, state: FSMContext, callback_da
 
 @dp.callback_query_handler(text="corporate_tariffs", state="*")
 async def corporate_tariffs_handler(call: CallbackQuery):
+    """Описание функции corporate_tariffs_handler."""
     await call.message.edit_caption("Выберите период⤵️", reply_markup=user_kb.corporate_tariffs_periods)
 
 
 @dp.callback_query_handler(user_kb.corporate_tariff_period_data.filter())
 async def extend_period_data(call: CallbackQuery, state: FSMContext, callback_data: dict):
+    """Описание функции extend_period_data."""
     period = callback_data["period"]
     await call.message.edit_caption(
         "Выберите количество пользователей⤵️",
@@ -118,6 +128,7 @@ async def extend_period_data(call: CallbackQuery, state: FSMContext, callback_da
 
 @dp.callback_query_handler(user_kb.corporate_tariff_type_data.filter())
 async def extend_period_data(call: CallbackQuery, state: FSMContext, callback_data: dict):
+    """Описание функции extend_period_data."""
     tariff_type = callback_data["type"]
     days = int(callback_data["days"])
     price = int(callback_data["price"])

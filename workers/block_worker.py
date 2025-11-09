@@ -1,3 +1,5 @@
+"""Модуль block_worker содержит служебные функции приложения."""
+
 from __future__ import annotations
 
 import asyncio
@@ -46,6 +48,7 @@ async def check_one(user_id: int) -> bool:
 
 
 async def process_once():
+    """Описание функции process_once."""
     user_ids = await fetch_candidates()
     total = len(user_ids)
     if total == 0:
@@ -82,6 +85,7 @@ async def process_once():
 
 
 async def main():
+    """Описание функции main."""
     try:
         if LOOP_FOREVER:
             while True:

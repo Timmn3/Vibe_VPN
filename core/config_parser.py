@@ -1,3 +1,8 @@
+"""
+Загрузка и предоставление конфигурационных данных приложения из файла settings.ini.
+Предоставляет константы и структуры для доступа к настройкам бота и биллинга.
+"""
+
 import configparser
 import json
 
@@ -75,7 +80,10 @@ corporate_tariffs = {
     }
 }
 
+
 class DB:
+    """Параметры подключения к базе данных PostgreSQL."""
+
     user = config["db"]["user"]
     password = config["db"]["password"]
     database = config["db"]["database"]
@@ -84,6 +92,9 @@ class DB:
 
 
 class FileIDs:
+    """Хранилище идентификаторов файлов Telegram для медиа."""
+
     logo = config["file_ids"]["logo"]
+
 
 vless_tags = {"NL": "VLESS TCP REALITY NL", "DE": "VLESS TCP REALITY SE"}

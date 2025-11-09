@@ -1,3 +1,5 @@
+"""Модуль user содержит служебные функции приложения."""
+
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, ReplyKeyboardMarkup, \
     KeyboardButton, WebAppInfo
 from aiogram.utils.callback_data import CallbackData
@@ -45,6 +47,7 @@ back_to_my_devices = InlineKeyboardMarkup(row_width=1).add(
 
 
 def get_inline_menu():
+    """Описание функции get_inline_menu."""
     kb = InlineKeyboardMarkup(row_width=1).add(
         InlineKeyboardButton("🛡Мой VPN", callback_data="my_account"))
 
@@ -118,6 +121,7 @@ app_urls = InlineKeyboardMarkup(row_width=2).add(
 
 
 def get_partner(share_url):
+    """Описание функции get_partner."""
     kb = InlineKeyboardMarkup(row_width=1)
     kb.add(
         InlineKeyboardButton("📲Поделиться ссылкой", url=share_url),
@@ -133,6 +137,7 @@ buy_vpn = InlineKeyboardMarkup(row_width=1).add(
 
 
 def get_account(has_auto_renewal):
+    """Описание функции get_account."""
     kb = InlineKeyboardMarkup(row_width=1).add(
         InlineKeyboardButton("📝Инструкция для подключения", callback_data="instructions:from_my_account"),
     )
@@ -172,6 +177,7 @@ androidtv = InlineKeyboardMarkup(row_width=1).add(
 
 
 def get_help_instruction_os(protocol):
+    """Описание функции get_help_instruction_os."""
     kb = InlineKeyboardMarkup(row_width=2)
     kb.add(
         InlineKeyboardButton("🤖Android", callback_data=help_instruction_os_data.new(protocol, "android")),
@@ -198,6 +204,7 @@ top_up = (InlineKeyboardMarkup(row_width=3).add(
 
 
 def get_instruction(app_url, sub_url, os):
+    """Описание функции get_instruction."""
     auto_update_link = "https://teletype.in/@greenvpn/4zj3iah5m7V" if os in ["android",
                                                                              "huawei"] else "https://teletype.in/@greenvpn/T0vXXKK7QLV"
     kb = InlineKeyboardMarkup(row_width=1)
@@ -211,6 +218,7 @@ def get_instruction(app_url, sub_url, os):
 
 
 def get_extend():
+    """Описание функции get_extend."""
     kb = InlineKeyboardMarkup(row_width=1)
     kb.add(
         InlineKeyboardButton("Месяц, 4$ » 4$ (-20%)", callback_data=extend_period_data.new(30, 4)),
@@ -221,12 +229,14 @@ def get_extend():
     return kb
 
 def get_vpn(has_trial=False):
+    """Описание функции get_vpn."""
     kb = InlineKeyboardMarkup(row_width=1)
     if has_trial:
         kb.add(InlineKeyboardButton("Получить VPN", callback_data=buy_vpn_period_data.new(7, 0)))
     return kb
 
 def get_buy_vpn(has_trial=False):
+    """Описание функции get_buy_vpn."""
     kb = InlineKeyboardMarkup(row_width=1)
     if has_trial:
         kb.add(InlineKeyboardButton("Неделя (Бесплатно)", callback_data=buy_vpn_period_data.new(7, 0)))
@@ -249,6 +259,7 @@ corporate_tariffs_periods = InlineKeyboardMarkup(row_width=1).add(
 
 
 def get_corporate_tariffs(period):
+    """Описание функции get_corporate_tariffs."""
     tariffs = corporate_tariffs[period]
     kb = InlineKeyboardMarkup(row_width=1)
     for i in (10, 50, 100):
@@ -263,6 +274,7 @@ def get_corporate_tariffs(period):
 
 
 def get_buy_vpn_limit_promo_discount():
+    """Описание функции get_buy_vpn_limit_promo_discount."""
     kb = InlineKeyboardMarkup(row_width=1)
     kb.add(
         InlineKeyboardButton("Месяц, 5$ > 3$ (-40%)", callback_data=buy_vpn_period_data.new(30, 3)),
@@ -274,6 +286,7 @@ def get_buy_vpn_limit_promo_discount():
 
 
 def get_pay(pay_methods, order_type, order_id):
+    """Описание функции get_pay."""
     kb = InlineKeyboardMarkup(row_width=1)
     for pay_method in pay_methods:
         if pay_method["url"] is None:
@@ -292,6 +305,7 @@ def get_pay(pay_methods, order_type, order_id):
 
 
 def get_tg_stars_pay():
+    """Описание функции get_tg_stars_pay."""
     kb = InlineKeyboardMarkup(row_width=1)
     kb.add(InlineKeyboardButton("Telegram Stars", pay=True))
     kb.add(InlineKeyboardButton("Назад", callback_data=f"delete_msg"))
@@ -299,6 +313,7 @@ def get_tg_stars_pay():
 
 
 def get_instructions_after_buy(device_id):
+    """Описание функции get_instructions_after_buy."""
     kb = InlineKeyboardMarkup(row_width=2)
     kb.add(
         InlineKeyboardButton("🤖Android", callback_data=instruction_after_buy_data.new(device_id, "android")),
@@ -310,6 +325,7 @@ def get_instructions_after_buy(device_id):
 
 
 def get_os(from_msg):
+    """Описание функции get_os."""
     kb = InlineKeyboardMarkup(row_width=1).add(
         InlineKeyboardButton("🍏iOS(iPhone, iPad, macOS)", callback_data=instruction_data.new("ios")),
         InlineKeyboardButton("🤖Android", callback_data=instruction_data.new("android")),
@@ -321,6 +337,7 @@ def get_os(from_msg):
 
 
 def get_help_instruction(url, protocol):
+    """Описание функции get_help_instruction."""
     kb = InlineKeyboardMarkup(row_width=1)
     kb.add(InlineKeyboardButton("Скачать приложение", url=url),
            InlineKeyboardButton("🔙Назад", callback_data=help_instruction_protocol_data.new(protocol)))
@@ -328,6 +345,7 @@ def get_help_instruction(url, protocol):
 
 
 def get_use_vpn(app_url, device_id):
+    """Описание функции get_use_vpn."""
     kb = InlineKeyboardMarkup(row_width=1)
     kb.add(
         InlineKeyboardButton("📥Скачать приложение", url=app_url),
@@ -338,6 +356,7 @@ def get_use_vpn(app_url, device_id):
 
 
 def get_my_devices(devices):
+    """Описание функции get_my_devices."""
     kb = InlineKeyboardMarkup(row_width=1)
     for device in devices:
         if device["country_name"] is None:
@@ -350,6 +369,7 @@ def get_my_devices(devices):
 
 
 def get_error_change(device_id):
+    """Описание функции get_error_change."""
     kb = InlineKeyboardMarkup(row_width=1)
     kb.add(
         InlineKeyboardButton("🔄Получить ключ", callback_data=change_country_data.new(device_id)),
@@ -359,6 +379,7 @@ def get_error_change(device_id):
 
 
 def get_my_device(device_id, has_auto_renewal):
+    """Описание функции get_my_device."""
     kb = InlineKeyboardMarkup(row_width=1)
     auto_renewal_text = "✅Автопродление" if has_auto_renewal else "❌Автопродление"
     kb.add(
@@ -371,6 +392,7 @@ def get_my_device(device_id, has_auto_renewal):
 
 
 def get_urls(urls, device_id):
+    """Описание функции get_urls."""
     kb = InlineKeyboardMarkup(row_width=2)
     for url in urls.values():
         kb.insert(InlineKeyboardButton(url["name"], url=url["url"]))
@@ -379,6 +401,7 @@ def get_urls(urls, device_id):
 
 
 def get_change_countries(device_id, countries):
+    """Описание функции get_change_countries."""
     kb = InlineKeyboardMarkup(row_width=2)
     for country in countries:
         kb.insert(InlineKeyboardButton(country["country_name"],
@@ -389,6 +412,7 @@ def get_change_countries(device_id, countries):
 
 
 def get_change_server(device_id):
+    """Описание функции get_change_server."""
     kb = InlineKeyboardMarkup(row_width=1)
     kb.add(
         InlineKeyboardButton("🚀Использовать VPN", callback_data=use_vpn_data.new(device_id)),
@@ -399,6 +423,7 @@ def get_change_server(device_id):
 
 
 def get_change_auto_renewal():
+    """Описание функции get_change_auto_renewal."""
     kb = InlineKeyboardMarkup(row_width=1)
     kb.add(
         InlineKeyboardButton("Да, отключить", callback_data="approve_change_auto_renewal"),
@@ -408,6 +433,7 @@ def get_change_auto_renewal():
 
 
 def get_change_auto_renewal_step_1():
+    """Описание функции get_change_auto_renewal_step_1."""
     kb = InlineKeyboardMarkup(row_width=1)
     kb.add(
         InlineKeyboardButton("Отключить автопродление", callback_data=cancel_auto_pay.new("1")),
@@ -417,6 +443,7 @@ def get_change_auto_renewal_step_1():
 
 
 def get_change_auto_renewal_step_2():
+    """Описание функции get_change_auto_renewal_step_2."""
     kb = InlineKeyboardMarkup(row_width=1)
     kb.add(
         InlineKeyboardButton("🎁Получить скидку", callback_data=cancel_auto_pay.new("2")),
@@ -426,6 +453,7 @@ def get_change_auto_renewal_step_2():
 
 
 def get_app_and_back(app_url: str) -> InlineKeyboardMarkup:
+    """Описание функции get_app_and_back."""
     kb = InlineKeyboardMarkup(row_width=1)
     kb.add(InlineKeyboardButton("🔙Назад", callback_data="instructions"))
     return kb

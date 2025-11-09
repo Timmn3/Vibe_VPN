@@ -1,9 +1,12 @@
+"""Модуль models содержит служебные функции приложения."""
+
 from asyncpg import Connection
 
 from database import get_conn
 
 
 async def create_models():
+    """Описание функции create_models."""
     conn: Connection = await get_conn()
     await conn.execute("CREATE TABLE IF NOT EXISTS users("
                        "user_id BIGINT PRIMARY KEY,"
@@ -103,6 +106,5 @@ async def create_models():
 
     await conn.execute("ALTER TABLE user_vpn ADD COLUMN IF NOT EXISTS inbound_tag TEXT")
     await conn.close()
-
 
 
