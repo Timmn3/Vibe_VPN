@@ -1,8 +1,10 @@
 from datetime import datetime, timedelta
+from typing import Optional
 
 from aiogram import Bot
 from aiogram.dispatcher import FSMContext
 from aiogram.types import Message, CallbackQuery
+from aiogram.utils.exceptions import BadRequest, MessageCantBeDeleted, MessageToDeleteNotFound
 
 import database as db
 import keyboards.user as user_kb
@@ -54,10 +56,20 @@ def get_text_for_user_vpn(user_vpn):
     return text
 
 
-async def account_menu(bot: Bot, user_id, msg_id=None):
+async def _safe_delete_message(message: Optional[Message]):
+    if not message:
+        return
+    try:
+        await message.delete()
+    except (MessageCantBeDeleted, MessageToDeleteNotFound, BadRequest):
+        pass
+
+
+async def account_menu(bot: Bot, user_id, msg_id=None, message_to_delete: Optional[Message] = None):
     user_vpns = await db.get_user_vpns(user_id)
     if not user_vpns:
         await buy_vpn_menu(bot, user_id, msg_id=msg_id)
+        await _safe_delete_message(message_to_delete)
         return
     user = await db.get_user(user_id)
 
@@ -75,8 +87,14 @@ async def account_menu(bot: Bot, user_id, msg_id=None):
         text += "\nВ настоящий момент, нет активного VPN⤵️"
         kb = user_kb.buy_vpn
 
-    await bot.send_photo(user_id, FileIDs.logo, caption=text,
-                         reply_markup=kb)
+    await bot.send_photo(
+        user_id,
+        FileIDs.logo,
+        caption=text,
+        reply_markup=kb,
+    )
+
+    await _safe_delete_message(message_to_delete)
 
 
 @dp.callback_query_handler(user_kb.instruction_data.filter())
@@ -154,7 +172,7 @@ async def instruction_after_buy(call: CallbackQuery, state: FSMContext, callback
 # @dp.message_handler(commands="account", state="*") временно убрал
 @dp.message_handler(commands=['start', 'account'], state="*")
 @dp.message_handler(text="🛡Мой VPN", state="*")
-async def account_menu_msg(message: Message, state: FSMContext, marzban):
+async def account_menu_msg(message: Message, state: FSMContext, marzban, preparing_message: Optional[Message] = None):
     user = await db.get_user(message.from_user.id)
     is_new_user = user is None
     if is_new_user:
@@ -168,6 +186,7 @@ async def account_menu_msg(message: Message, state: FSMContext, marzban):
 
     await state.finish()
 
+    created_trial_vpn = False
     if is_new_user:
         today_promo = await db.get_param("today_promo")
         limit_promo = await db.get_param("limit_promo")
@@ -184,13 +203,22 @@ async def account_menu_msg(message: Message, state: FSMContext, marzban):
                 marzban=marzban,
                 days=7,
                 is_free=True,
-                tariff='base'
+                tariff='base',
+                message_to_delete=preparing_message,
             )
             await db.update_trial_info(message.from_user.id)
             updated_today_promo = int(today_promo) + 1
             await db.update_param("today_promo", str(updated_today_promo))
+            created_trial_vpn = True
 
-    await account_menu(message.bot, message.from_user.id)
+    if not created_trial_vpn:
+        await account_menu(
+            message.bot,
+            message.from_user.id,
+            message_to_delete=preparing_message,
+        )
+    else:
+        await _safe_delete_message(preparing_message)
 
 
 @dp.callback_query_handler(text="my_account")

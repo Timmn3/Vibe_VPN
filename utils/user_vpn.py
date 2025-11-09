@@ -1,5 +1,13 @@
+from typing import Optional
+
 import httpx
 from aiogram import Bot
+from aiogram.types import Message
+from aiogram.utils.exceptions import (
+    BadRequest,
+    MessageCantBeDeleted,
+    MessageToDeleteNotFound,
+)
 from marzban import ProxySettings, UserCreate, UserModify
 
 from database import get_devices_by_user_id, get_free_server, add_device
@@ -41,7 +49,8 @@ async def create_user_vpn(
     is_free: bool = False,
     promo_id=None,
     yookassa_payment_method=None,
-    tariff: str = 'base'
+    tariff: str = 'base',
+    message_to_delete: Optional[Message] = None,
 ):
     """
     Создание (или продление) доступа пользователю в Marzban с одновременной
@@ -175,3 +184,10 @@ async def create_user_vpn(
         caption="\n".join(caption_lines),
         reply_markup=user_kb.get_account(has_auto_renewal)
     )
+
+    if message_to_delete:
+        try:
+            await message_to_delete.delete()
+        except (MessageCantBeDeleted, MessageToDeleteNotFound, BadRequest):
+            pass
+
