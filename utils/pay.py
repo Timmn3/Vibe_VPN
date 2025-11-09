@@ -10,14 +10,14 @@ import requests
 from aiogram import Bot
 from nacl.bindings import crypto_sign, crypto_sign_BYTES
 from yoomoney import Quickpay, Client
-from config_parser import fkwallet_api_key, marzban_user_prefix, CODER
+from core.config_parser import fkwallet_api_key, marzban_user_prefix, CODER
 import database as db
 from database import get_free_server, get_devices_by_user_id, add_device
 from utils import pay as pay_utils, user_vpn as user_vpn_utils
 from keyboards import user as user_kb
 from yookassa import Payment
 
-from config_parser import (
+from core.config_parser import (
     fkwallet_api_key, shop_id_lava, api_key_lava, freekassa_shop_id, freekassa_secret1,
     cryptomus_shop_id as MERCHANT_UUID, cryptomus_secret1 as API_KEY, callback_url, fkwallet_wallet_id,
     streampay_api_key

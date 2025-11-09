@@ -11,8 +11,8 @@ from aiogram.types import CallbackQuery, Message, InputMediaPhoto
 from states.user import WithdrawPhone, WithdrawCrypto
 import database as db
 import keyboards.user as user_kb
-from config_parser import FileIDs, BOT_URL
-from create_bot import dp
+from core.config_parser import FileIDs, BOT_URL
+from core.create_bot import dp
 from utils import time_funcs, devices as device_utils, pay as pay_utils, vpn
 from utils.payout import create_payout_cryptomus
 

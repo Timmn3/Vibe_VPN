@@ -6,8 +6,8 @@ from yookassa import Configuration
 from yookassa import Payment
 
 import database as db
-from config_parser import YOOKASSA_SHOP_ID, YOOKASSA_TOKEN, corporate_tariffs
-from create_bot import bot
+from core.config_parser import YOOKASSA_SHOP_ID, YOOKASSA_TOKEN, corporate_tariffs
+from core.create_bot import bot
 
 Configuration.configure(YOOKASSA_SHOP_ID, YOOKASSA_TOKEN)
 

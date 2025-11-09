@@ -2,7 +2,7 @@ from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, ReplyKeybo
     KeyboardButton, WebAppInfo
 from aiogram.utils.callback_data import CallbackData
 
-from config_parser import CHANNEL_URL, corporate_tariffs, SUPPORT_BOT_URL
+from core.config_parser import CHANNEL_URL, corporate_tariffs, SUPPORT_BOT_URL
 
 top_up_amount_data = CallbackData("top_up_amount", "amount")
 buy_vpn_period_data = CallbackData("buy_vpn_period", "days", "price")

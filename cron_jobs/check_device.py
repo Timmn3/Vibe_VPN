@@ -1,7 +1,7 @@
 import asyncio
 
 import database as db
-from create_bot import bot
+from core.create_bot import bot
 import keyboards.user as user_kb
 
 

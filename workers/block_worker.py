@@ -11,7 +11,7 @@ import logging
 from typing import Iterable, List
 
 import aiogram.utils.exceptions
-from create_bot import bot
+from core.create_bot import bot
 import database as db
 
 # === НАСТРОЙКИ ===

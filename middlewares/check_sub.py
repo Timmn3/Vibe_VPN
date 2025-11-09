@@ -5,7 +5,7 @@ from aiogram.types import Update, ChatMember
 from aiogram.utils.exceptions import ChatNotFound
 import database as db
 from keyboards import user as user_kb
-from config_parser import CHANNEL_ID, ADMINS
+from core.config_parser import CHANNEL_ID, ADMINS
 
 
 class CheckSubMiddleware(BaseMiddleware):

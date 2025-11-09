@@ -1,7 +1,7 @@
 import requests.exceptions
 from aiogram import Bot
 
-from config_parser import FileIDs
+from core.config_parser import FileIDs
 from keyboards import user as user_kb
 import database as db
 from utils import time_funcs, vpn

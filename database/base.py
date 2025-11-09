@@ -1,7 +1,7 @@
 import asyncpg
 from asyncpg import Connection
 
-from config_parser import DB
+from core.config_parser import DB
 
 
 async def get_conn() -> Connection:
