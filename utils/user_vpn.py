@@ -138,9 +138,40 @@ async def create_user_vpn(
                     f"[WARN] Нет свободных активных серверов для user_id={user_id} при первичной выдаче."
                 )
 
+    user_vpn_record = await db.get_user_vpn_by_tariff(user_id, tariff)
+    subscription_url = None
+    has_auto_renewal = False
+    if user_vpn_record:
+        subscription_url = user_vpn_record["subscription_url"]
+        has_auto_renewal = bool(user_vpn_record["yookassa_payment_method"])
+
+    if tariff == "base":
+        plan_description = "Личный VPN: рассчитан на 1 пользователя⤵️"
+    elif tariff and tariff.startswith("corporate"):
+        try:
+            users_limit = tariff.split("_")[1]
+        except IndexError:
+            users_limit = None
+        if users_limit:
+            plan_description = f"Корпоративный VPN: рассчитан до {users_limit} пользователей⤵️"
+        else:
+            plan_description = "Корпоративный VPN⤵️"
+    else:
+        plan_description = "VPN доступ⤵️"
+
+    caption_lines = [
+        f"🆔{user_id}",
+        "VPN активен ✅",
+        "",
+        plan_description
+    ]
+
+    if subscription_url:
+        caption_lines.append(subscription_url)
+
     await bot.send_photo(
         user_id,
         photo=FileIDs.logo,
-        caption="Выберите устройство для подключения:",
-        reply_markup=user_kb.get_os(None)
+        caption="\n".join(caption_lines),
+        reply_markup=user_kb.get_account(has_auto_renewal)
     )
