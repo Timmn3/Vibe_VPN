@@ -154,15 +154,42 @@ async def instruction_after_buy(call: CallbackQuery, state: FSMContext, callback
 # @dp.message_handler(commands="account", state="*") временно убрал
 @dp.message_handler(commands=['start', 'account'], state="*")
 @dp.message_handler(text="🛡Мой VPN", state="*")
-async def account_menu_msg(message: Message, state: FSMContext):
+async def account_menu_msg(message: Message, state: FSMContext, marzban):
     user = await db.get_user(message.from_user.id)
-    if user is None:
+    is_new_user = user is None
+    if is_new_user:
         inviter_id = None
-        await db.add_user(message.from_user.id, message.from_user.username, message.from_user.first_name,
-                                 inviter_id)
-
+        user = await db.add_user(
+            message.from_user.id,
+            message.from_user.username,
+            message.from_user.first_name,
+            inviter_id
+        )
 
     await state.finish()
+
+    if is_new_user:
+        today_promo = await db.get_param("today_promo")
+        limit_promo = await db.get_param("limit_promo")
+        has_trial = (
+            user["use_trial_count"] < 1
+            and user["last_trial_time"] < time_funcs.get_now(-30)
+            and int(today_promo) < int(limit_promo)
+        )
+
+        if has_trial:
+            await user_vpn_utils.create_user_vpn(
+                message.bot,
+                user_id=message.from_user.id,
+                marzban=marzban,
+                days=7,
+                is_free=True,
+                tariff='base'
+            )
+            await db.update_trial_info(message.from_user.id)
+            updated_today_promo = int(today_promo) + 1
+            await db.update_param("today_promo", str(updated_today_promo))
+
     await account_menu(message.bot, message.from_user.id)
 
 
