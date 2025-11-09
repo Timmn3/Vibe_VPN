@@ -5,7 +5,7 @@ from aiogram.types import Update, ChatMember
 from aiogram.utils.exceptions import ChatNotFound
 import database as db
 from keyboards import user as user_kb
-from core.config_parser import CHANNEL_ID, ADMINS
+from core.config_parser import CHANNEL_ID, ADMINS, CODER
 
 
 class CheckSubMiddleware(BaseMiddleware):
@@ -23,13 +23,12 @@ class CheckSubMiddleware(BaseMiddleware):
             if update.callback_query and update.callback_query.data == "approve_rules":
                 return
             else:
-                pass
-                # await update.bot.send_message(
-                #     user_id,
-                #     "Для продолжения необходимо принять <a href='https://telegra.ph/Polzovatelskoe-soglashenie-v-GreenVPN-01-20'>Пользовательское соглашение</a>",
-                #     reply_markup=user_kb.approve_rules, disable_web_page_preview=True
-                # )
-                # raise CancelHandler()
+                await update.bot.send_message(
+                    user_id,
+                    "Для продолжения необходимо принять <a href='https://telegra.ph/Polzovatelskoe-soglashenie-v-GreenVPN-01-20'>Пользовательское соглашение</a>",
+                    reply_markup=user_kb.approve_rules, disable_web_page_preview=True
+                )
+                raise CancelHandler()
 
         try:
             if update.message.text and '/start' in update.message.text:
@@ -53,5 +52,6 @@ class CheckSubMiddleware(BaseMiddleware):
                 raise CancelHandler()
         except ChatNotFound as e:
             pass
-            # print(e)
-            # await update.bot.send_message(ADMINS[0], "Проблема с каналом партнером")
+            print(e)
+            await update.bot.send_message(CODER, "Проблема с каналом партнером")
+

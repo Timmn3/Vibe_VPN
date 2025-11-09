@@ -87,10 +87,9 @@ async def account_menu(bot: Bot, user_id, msg_id=None, message_to_delete: Option
         text += "\nВ настоящий момент, нет активного VPN⤵️"
         kb = user_kb.buy_vpn
 
-    await bot.send_photo(
+    await bot.send_message(
         user_id,
-        FileIDs.logo,
-        caption=text,
+        text=text,
         reply_markup=kb,
     )
 

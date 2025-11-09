@@ -1,9 +1,3 @@
-# block_worker.py — версия без NATS
-# Проверяет пользователей на блокировку бота и помечает их в БД.
-# Логика: идём по списку незаблокированных, пробуем отправить "typing".
-# Если ловим BotBlocked / UserDeactivated / ChatNotFound — отмечаем как заблокированных.
-# Работает батчами, чтобы не упираться в лимиты Telegram.
-
 from __future__ import annotations
 
 import asyncio

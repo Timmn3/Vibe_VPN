@@ -21,7 +21,6 @@ hello_msg = """🚀Green VPN не имеет ограничений по ско�
 🔥Лучшая цена на рынке
 """
 
-# временно убрал
 # @dp.message_handler(commands=['start', 'main'], state="*")
 # async def start_command(message: Message, state: FSMContext, marzban):
 #     # await nats.publish("mailing.1", json.dumps({"123": "123"}).encode())

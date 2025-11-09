@@ -178,10 +178,9 @@ async def create_user_vpn(
     if subscription_url:
         caption_lines.append(subscription_url)
 
-    await bot.send_photo(
+    await bot.send_message(
         user_id,
-        photo=FileIDs.logo,
-        caption="\n".join(caption_lines),
+        text="\n".join(caption_lines),
         reply_markup=user_kb.get_account(has_auto_renewal)
     )
 
