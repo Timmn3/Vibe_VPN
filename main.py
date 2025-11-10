@@ -24,7 +24,7 @@ async def on_startup(_):
     await db.create_models()
     commands = [BotCommand(command='/start', description="Меню"),
                 # BotCommand(command='/connect', description="Подключить VPN"),
-                BotCommand(command='/account', description="Мой VPN"),
+                BotCommand(command='/account', description="VPN"),
                 BotCommand(command='/help', description="Помощь")]
     await bot.set_my_commands(commands)
 

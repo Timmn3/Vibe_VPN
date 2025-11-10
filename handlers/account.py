@@ -177,7 +177,7 @@ async def instruction_after_buy(call: CallbackQuery, state: FSMContext, callback
 
 # @dp.message_handler(commands="account", state="*") временно убрал
 @dp.message_handler(commands=['start', 'account'], state="*")
-@dp.message_handler(text="🛡Мой VPN", state="*")
+@dp.message_handler(text="🚀 VPN", state="*")
 async def account_menu_msg(message: Message, state: FSMContext, marzban, preparing_message: Optional[Message] = None):
     """Описание функции account_menu_msg."""
     user = await db.get_user(message.from_user.id)

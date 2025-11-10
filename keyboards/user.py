@@ -37,9 +37,9 @@ approve_rules = InlineKeyboardMarkup(row_width=1).add(
 )
 
 menu = ReplyKeyboardMarkup(resize_keyboard=True, row_width=2).add(
-    KeyboardButton("🛡Мой VPN"),
+    KeyboardButton("🚀 VPN"),
     KeyboardButton("👨‍💻Помощь"),
-    # KeyboardButton("🤝Партнерская программа")
+    KeyboardButton("🤝Партнерская программа")
 )
 
 back_to_my_devices = InlineKeyboardMarkup(row_width=1).add(
@@ -49,9 +49,9 @@ back_to_my_devices = InlineKeyboardMarkup(row_width=1).add(
 def get_inline_menu():
     """Описание функции get_inline_menu."""
     kb = InlineKeyboardMarkup(row_width=1).add(
-        InlineKeyboardButton("🛡Мой VPN", callback_data="my_account"))
+        InlineKeyboardButton("🚀 VPN", callback_data="my_account"))
 
-    kb.add(InlineKeyboardButton("🚀Подключить VPN", callback_data="buy_vpn"))
+    kb.add(InlineKeyboardButton("🛡Подключить VPN", callback_data="buy_vpn"))
     kb.add(
         InlineKeyboardButton("🤝Партнерская программа", callback_data="back_to_partner"),
         InlineKeyboardButton("🆓Активировать промокод", callback_data="use_promo"),
@@ -349,8 +349,8 @@ def get_use_vpn(app_url, device_id):
     kb = InlineKeyboardMarkup(row_width=1)
     kb.add(
         InlineKeyboardButton("📥Скачать приложение", url=app_url),
-        InlineKeyboardButton("🚀Использовать VPN", callback_data=use_vpn_data.new(device_id)),
-        InlineKeyboardButton("🛡Мой VPN", callback_data="my_account")
+        InlineKeyboardButton("🛡Использовать VPN", callback_data=use_vpn_data.new(device_id)),
+        InlineKeyboardButton("🚀 VPN", callback_data="my_account")
     )
     return kb
 
