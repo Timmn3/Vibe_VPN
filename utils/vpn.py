@@ -7,7 +7,7 @@ import uuid
 import aiohttp
 from aiohttp import ClientTimeout
 import logging
-from core.config_parser import vless_password, vless_username
+from core.config_parser import marzban_password, marzban_username
 
 
 class VLess:
@@ -32,9 +32,9 @@ class VLess:
     async def create(cls, server_ip):
         """Описание функции create."""
         self = VLess(server_ip)
-        data = await self.request("POST", "/login", data={"username": vless_username, "password": vless_password})
+        data = await self.request("POST", "/login", data={"username": marzban_username, "password": marzban_password})
         if not data:
-            data = await self.request("POST", "/login", data={"username": vless_username, "password": vless_password})
+            data = await self.request("POST", "/login", data={"username": marzban_username, "password": marzban_password})
         if not data:
             return "error"
         self.cookies = {"3x-ui": data.cookies.get("3x-ui")}
