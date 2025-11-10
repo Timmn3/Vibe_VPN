@@ -9,6 +9,9 @@
 Структура записи соответствует требованиям аналитики: ``ts``, ``level``,
 ``tg_id``, ``event``, ``data`` и ``source`` присутствуют всегда, что облегчает
 поиск по ``tg_id`` и отправку логов в ELK/Loki.
+
+В консоль при этом выводится компактный человекочитаемый формат,
+а в файлах остаётся JSON.
 """
 
 from __future__ import annotations
@@ -70,6 +73,42 @@ class JsonLineFormatter(logging.Formatter):
             log_obj["exc_info"] = self.formatException(record.exc_info)
 
         return json.dumps(log_obj, ensure_ascii=False)
+
+
+class PrettyConsoleFormatter(logging.Formatter):
+    """Форматтер для человекочитаемого вывода в консоль.
+
+    Формат:
+    2025-11-10 07:03:33 | INFO | bot_initialized | tg_id=None | source=system | data={...}
+    """
+
+    def format(self, record: logging.LogRecord) -> str:
+        ts = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
+        level = record.levelname
+        event = getattr(record, "event", None) or record.getMessage()
+        tg_id = getattr(record, "tg_id", None)
+        source = getattr(record, "source", "system")
+        data = getattr(record, "data", None)
+
+        parts = [
+            ts,
+            level,
+            event,
+        ]
+
+        parts.append(f"tg_id={tg_id}")
+        parts.append(f"source={source}")
+
+        if data:
+            safe_data = _ensure_serializable(data)
+            parts.append(f"data={safe_data}")
+
+        msg = " | ".join(str(p) for p in parts)
+
+        if record.exc_info:
+            msg = f"{msg}\n{self.formatException(record.exc_info)}"
+
+        return msg
 
 
 class DailyJsonFileHandler(Handler):
@@ -184,11 +223,13 @@ def setup_logging() -> None:
 
     root_logger.setLevel(logging.INFO)
 
+    # Файловый хендлер с JSON
     root_file_handler = _get_file_handler(LOGS_DIR / "bot.log", prefix="bot")
     root_logger.addHandler(root_file_handler)
 
+    # Консольный хендлер с человекочитаемым форматом
     console_handler = logging.StreamHandler()
-    console_handler.setFormatter(JsonLineFormatter())
+    console_handler.setFormatter(PrettyConsoleFormatter())
     root_logger.addHandler(console_handler)
 
     actions_logger = logging.getLogger("actions")
