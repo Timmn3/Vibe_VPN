@@ -20,29 +20,6 @@ SUPPORT_BOT_URL = config["settings"]["support_bot_url"]
 CHANNEL_URL = config["channel"]["url"]
 CHANNEL_ID = config["channel"]["id"]
 
-shop_id_lava = config["payments"]["shop_id_lava"]
-api_key_lava = config["payments"]["api_key_lava"]
-
-streampay_api_key = config["payments"]["streampay_api_key"]
-
-fkwallet_api_key = config["payments"]["fkwallet_api_key"]
-fkwallet_wallet_id = config["payments"]["fkwallet_wallet_id"]
-
-payok_shop_id = config["payments"]["payok_shop_id"]
-payok_secret1 = config["payments"]["payok_secret1"]
-
-freekassa_shop_id = config["payments"]["freekassa_shop_id"]
-freekassa_secret1 = config["payments"]["freekassa_secret1"]
-
-cryptomus_shop_id = config["payments"]["cryptomus_shop_id"]
-cryptomus_secret1 = config["payments"]["cryptomus_secret1"]
-cryptomus_secret_payout1 = config["payments"]["cryptomus_secret_payout1"]
-callback_url = config["payments"]["callback_url"]
-callback_payout_url = config["payments"]["callback_payout_url"]
-
-vless_username = config["settings"]["vless_username"]
-vless_password = config["settings"]["vless_password"]
-
 YOOKASSA_SHOP_ID = int(config["payments"]["yookassa_shop_id"])
 YOOKASSA_TOKEN = config["payments"]["yookassa_token"]
 
