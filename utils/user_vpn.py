@@ -83,7 +83,7 @@ async def create_user_vpn(
                 token=await marzban["token"].get_token()
             )
         except Exception as e:
-            # Сообщаем разработчику, как в твоём коде
+            # Сообщаем разработчику
             await bot.send_message(CODER, str(e))
             log_error(
                 "marzban_modify_failed",
@@ -121,7 +121,7 @@ async def create_user_vpn(
         )
 
         # 2) Подбираем inbound tag и создаём/продлеваем пользователя в Marzban
-        tag = await pick_inbound_tag_by_db()  # у тебя эта функция уже используется
+        tag = await pick_inbound_tag_by_db()
         if not tag:
             tag = list(vless_tags.values())[0]
 
@@ -193,7 +193,7 @@ async def create_user_vpn(
         has_auto_renewal = bool(user_vpn_record["yookassa_payment_method"])
 
     if tariff == "base":
-        plan_description = "Личный VPN: рассчитан на 1 пользователя⤵️"
+        plan_description = "Ваш VPN: нажмите, чтобы скопировать⤵️"
     elif tariff and tariff.startswith("corporate"):
         try:
             users_limit = tariff.split("_")[1]
@@ -208,8 +208,6 @@ async def create_user_vpn(
 
     caption_lines = [
         f"🆔{user_id}",
-        "VPN активен ✅",
-        "",
         plan_description
     ]
 
