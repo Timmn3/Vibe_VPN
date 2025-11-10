@@ -36,8 +36,6 @@ for d in (LOGS_DIR, ACTIONS_DIR, ERRORS_DIR):
 def _ensure_serializable(data: Any) -> Any:
     """Приводит ``data`` к JSON-совместимому виду."""
 
-    if data is None:
-        return {}
     if isinstance(data, dict):
         return {k: _ensure_serializable(v) for k, v in data.items()}
     if isinstance(data, (list, tuple, set)):
