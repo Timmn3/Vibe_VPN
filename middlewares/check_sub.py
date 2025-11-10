@@ -29,7 +29,7 @@ class CheckSubMiddleware(BaseMiddleware):
             else:
                 await update.bot.send_message(
                     user_id,
-                    "Для продолжения необходимо принять <a href='https://telegra.ph/Polzovatelskoe-soglashenie-v-GreenVPN-01-20'>Пользовательское соглашение</a>",
+                    "Для продолжения необходимо принять <a href='https://telegra.ph/Instrukciya-i-usloviya-ispolzovaniya-Vibe-VPN-11-10'>Пользовательское соглашение</a>",
                     reply_markup=user_kb.approve_rules, disable_web_page_preview=True
                 )
                 raise CancelHandler()
