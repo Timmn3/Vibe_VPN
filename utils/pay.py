@@ -1,37 +1,41 @@
 """Модуль pay содержит служебные функции приложения."""
 
+import base64
 import binascii
 import hashlib
 import hmac
 import json
-import logging
 from datetime import timedelta, datetime
-import base64
+import os
+from typing import Any, Dict
+
 import aiogram.utils.exceptions
+import aiohttp
 import requests
 from aiogram import Bot
 from nacl.bindings import crypto_sign, crypto_sign_BYTES
 from yoomoney import Quickpay, Client
-from core.config_parser import fkwallet_api_key, marzban_user_prefix, CODER
+
 import database as db
-from database import get_free_server, get_devices_by_user_id, add_device
-from utils import pay as pay_utils, user_vpn as user_vpn_utils
-from keyboards import user as user_kb
-from yookassa import Payment
-
+from core.config_parser import CODER, marzban_user_prefix
 from core.config_parser import (
-    fkwallet_api_key, shop_id_lava, api_key_lava, freekassa_shop_id, freekassa_secret1,
-    cryptomus_shop_id as MERCHANT_UUID, cryptomus_secret1 as API_KEY, callback_url, fkwallet_wallet_id,
-    streampay_api_key
+    fkwallet_api_key,
+    shop_id_lava,
+    api_key_lava,
+    freekassa_shop_id,
+    freekassa_secret1,
+    cryptomus_shop_id as MERCHANT_UUID,
+    cryptomus_secret1 as API_KEY,
+    callback_url,
+    fkwallet_wallet_id,
+    streampay_api_key,
 )
-
-import os
-import json
-from typing import Any, Dict
-
-import aiohttp
-
+from core.logging_config import log_bot_event, log_error, log_user_action
+from database import add_device, get_devices_by_user_id, get_free_server
+from keyboards import user as user_kb
+from utils import pay as pay_utils
 from utils.user_vpn import create_user_vpn
+from yookassa import Payment
 
 CBR_CACHE_PATH = "/var/cache/cbr/daily_json.js"
 CBR_URL = "https://www.cbr-xml-daily.ru/daily_json.js"
@@ -359,14 +363,44 @@ async def create_pay(bot, user_id, amount, order_type, days=None, tariff: str = 
     )
     order_id = order["order_id"]
 
+    log_user_action(
+        user_id,
+        "order_created",
+        {
+            "order_id": order_id,
+            "order_type": order_type,
+            "days": days,
+            "tariff": tariff,
+            "amount_usd": amount,
+        },
+    )
+    log_bot_event(
+        "order_created",
+        tg_id=user_id,
+        data={
+            "order_id": order_id,
+            "order_type": order_type,
+            "days": days,
+            "tariff": tariff,
+            "amount_usd": amount,
+        },
+        source="telegram",
+    )
+
     # 2) Курс USD→RUB через ЦБ (без жёсткого файла /var/cache/cbr/daily_json.js)
     try:
         usd_rate = await get_currency_rate("USD")   # например, 98.12
-    except Exception:
+    except Exception as error:
         # Если ЦБ недоступен / сеть легла — не валим оплату.
         # Можно поставить любой безопасный дефолт, чтобы UX не страдал.
         usd_rate = 100.0
-        logging.exception("Не удалось получить курс ЦБ, используем дефолт %.2f", usd_rate)
+        log_error(
+            "cbr_rate_fetch_failed",
+            tg_id=user_id,
+            data={"order_id": order_id, "fallback_rate": usd_rate},
+            source="telegram",
+            exc=error,
+        )
 
     # 3) Пересчёт сумм
     dollar_amount = float(order["price"])
@@ -398,6 +432,11 @@ async def pay_process(bot: Bot, order_id: int, marzban, yookassa_payment_method=
     order = await db.get_order(order_id)
     if not order:
         await bot.send_message(CODER, f"⚠️ Не найден order_id={order_id}")
+        log_error(
+            "order_not_found",
+            data={"order_id": order_id},
+            source="system",
+        )
         return
 
     user_id = order["user_id"]
@@ -434,11 +473,29 @@ async def pay_process(bot: Bot, order_id: int, marzban, yookassa_payment_method=
                 CODER,
                 f"✅ Auto-added device для user_id={user_id}, order_id={order_id}"
             )
+            log_bot_event(
+                "device_auto_added",
+                tg_id=user_id,
+                data={"order_id": order_id, "server_id": free.get("server_id")},
+                source="system",
+            )
         else:
             await bot.send_message(
                 CODER,
                 f"⚠️ Нет свободных серверов для auto-add user_id={user_id}"
             )
+            log_error(
+                "no_free_servers",
+                tg_id=user_id,
+                data={"order_id": order_id},
+                source="system",
+            )
 
     # ✅ Отмечаем заказ как оплаченный
     await db.set_is_paid(order_id, True, payment_system="auto")
+    log_bot_event(
+        "order_paid",
+        tg_id=user_id,
+        data={"order_id": order_id, "payment_system": "auto", "order_type": order_type},
+        source="system",
+    )

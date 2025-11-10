@@ -7,6 +7,7 @@ from aiogram.types import BotCommand
 from aiogram.utils import executor
 from core.config_parser import YOOKASSA_SHOP_ID, YOOKASSA_TOKEN, ADMINS
 from core.create_bot import dp, bot
+from core.logging_config import log_bot_event
 import database as db
 import handlers
 from yookassa import Configuration
@@ -30,6 +31,11 @@ async def on_startup(_):
     # 💬 Уведомление CODER при запуске
     coder_id = ADMINS[0]
     await bot.send_message(coder_id, "✅ Бот <b>VPN_Vibebot</b> запущен !")
+    log_bot_event(
+        "bot_startup",
+        data={"commands": [cmd.command for cmd in commands]},
+        source="system",
+    )
 
 
 if __name__ == "__main__":

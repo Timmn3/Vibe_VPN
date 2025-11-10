@@ -16,6 +16,7 @@ from database import get_devices_by_user_id, get_free_server, add_device
 from utils.inbounds import pick_inbound_tag_by_db
 import database as db
 from core.config_parser import FileIDs, marzban_user_prefix, CODER, vless_tags
+from core.logging_config import log_bot_event, log_error, log_user_action
 from keyboards import user as user_kb
 from utils import time_funcs
 
@@ -84,6 +85,24 @@ async def create_user_vpn(
         except Exception as e:
             # Сообщаем разработчику, как в твоём коде
             await bot.send_message(CODER, str(e))
+            log_error(
+                "marzban_modify_failed",
+                tg_id=user_id,
+                data={"tariff": tariff, "username": marzban_username},
+                source="system",
+                exc=e,
+            )
+        log_user_action(
+            user_id,
+            "vpn_already_active",
+            {"tariff": tariff},
+            source="system",
+        )
+        log_bot_event(
+            "vpn_extend_skipped",
+            tg_id=user_id,
+            data={"tariff": tariff},
+        )
         return await bot.send_message(user_id, "У вас уже есть активный тариф.")
     else:
         # 1) Записываем выданный доступ в user_vpn
@@ -94,6 +113,11 @@ async def create_user_vpn(
             promo_id=promo_id,
             yookassa_payment_method=yookassa_payment_method,
             tariff=tariff
+        )
+        log_bot_event(
+            "user_vpn_record_created",
+            tg_id=user_id,
+            data={"tariff": tariff, "is_free": is_free, "promo_id": promo_id},
         )
 
         # 2) Подбираем inbound tag и создаём/продлеваем пользователя в Marzban
@@ -128,6 +152,11 @@ async def create_user_vpn(
             await db.set_subscription_url(user_id, tariff, marzban_user.subscription_url)
         else:
             await db.set_subscription_url(user_id, tariff, marzban_user.subscription_url)
+        log_bot_event(
+            "marzban_user_updated",
+            tg_id=user_id,
+            data={"tariff": tariff, "username": marzban_username},
+        )
 
         # 3) 🔥 Гарантированная автозапись в devices (идемпотентно)
         # Если у пользователя уже есть device — не дублируем.
@@ -148,6 +177,12 @@ async def create_user_vpn(
                 await bot.send_message(
                     CODER,
                     f"[WARN] Нет свободных активных серверов для user_id={user_id} при первичной выдаче."
+                )
+                log_error(
+                    "no_free_servers_initial",
+                    tg_id=user_id,
+                    data={"tariff": tariff},
+                    source="system",
                 )
 
     user_vpn_record = await db.get_user_vpn_by_tariff(user_id, tariff)
@@ -185,6 +220,16 @@ async def create_user_vpn(
         user_id,
         text="\n".join(caption_lines),
         reply_markup=user_kb.get_account(has_auto_renewal)
+    )
+    log_user_action(
+        user_id,
+        "vpn_ready",
+        {
+            "tariff": tariff,
+            "subscription_url": subscription_url,
+            "has_auto_renewal": has_auto_renewal,
+        },
+        source="system",
     )
 
     if message_to_delete:
