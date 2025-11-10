@@ -1,28 +1,27 @@
-"""Модуль admin содержит служебные функции приложения."""
+"""Модуль `admin` содержит хэндлеры и команды для администраторов бота.
 
-from aiogram.types import Message, CallbackQuery
-from aiogram.dispatcher import FSMContext
+Здесь реализовано:
+- выдача/удаление бонусных ссылок (`/freemoney`, `/removefreemoney`);
+- управление промокодами (`/addpromo`, `/removepromo`, лимит на промо);
+- принудительное изменение срока действия VPN у пользователя (`/expire`);
+- выгрузка общей статистики по боту;
+- просмотр статистики по серверам, устройствам, рефералкам и промокодам;
+- сервисные хэндлеры для получения file_id медиа.
+"""
+
+from aiogram.types import CallbackQuery, Message
 from marzban import UserModify
 
 import keyboards.admin as admin_kb
-from core.config_parser import marzban_user_prefix, servers_stats_token, BOT_URL, SERVER_URL
-from states.admin import Mailing
-from core.create_bot import dp
-import asyncio
+from core.config_parser import marzban_user_prefix, BOT_URL, SERVER_URL
 from utils import other as other_utils
-import database as db
 from datetime import datetime as dt
-import aiohttp
 
-from aiogram.types import Message
-
-from core.config_parser import SERVER_URL
 import httpx
 from core.create_bot import dp
 import database as db
 from utils.servers_stats import get_servers_stats_text
 from utils.user_vpn import get_marzban_username
-
 
 
 SERVER_STATUS_EMOJI = {
@@ -31,21 +30,35 @@ SERVER_STATUS_EMOJI = {
     "disabled": "🕓",
 }
 
+
 @dp.message_handler(is_admin=True, content_types="photo")
 async def photo_id(message: Message):
-    """Описание функции photo_id."""
+    """
+    Отправляет администратору file_id загруженного фото.
+
+    Удобно для последующего использования фото в боте без повторной загрузки.
+    """
     await message.answer(message.photo[-1].file_id)
 
 
 @dp.message_handler(is_admin=True, content_types="video")
 async def video_id(message: Message):
-    """Описание функции video_id."""
+    """
+    Отправляет администратору file_id загруженного видео.
+
+    Аналогично фото, нужно для получения file_id.
+    """
     await message.answer(message.video.file_id)
 
 
-@dp.message_handler(is_admin=True, commands='removefreemoney')
+@dp.message_handler(is_admin=True, commands="removefreemoney")
 async def removefreemoney(message: Message):
-    """Описание функции removefreemoney."""
+    """
+    Удаляет бонусную ссылку по её ID.
+
+    Ссылка передаётся как аргумент к команде:
+        /removefreemoney <money_url_id>
+    """
     money_url_id = message.get_args()
     money_url = await db.get_money_url(money_url_id)
     if money_url is None:
@@ -54,9 +67,18 @@ async def removefreemoney(message: Message):
     await message.answer("Ссылка удалена")
 
 
-@dp.message_handler(is_admin=True, commands='freemoney')
+@dp.message_handler(is_admin=True, commands="freemoney")
 async def freemoney(message: Message):
-    """Описание функции freemoney."""
+    """
+    Создаёт бонусную ссылку с разовой раздачей денег.
+
+    Формат:
+        /freemoney <amount> <limit>
+
+    где:
+      - amount — сколько зачислить;
+      - limit — сколько пользователей могут активировать.
+    """
     try:
         amount = int(message.get_args().split(" ")[0])
         limit = int(message.get_args().split(" ")[1])
@@ -67,9 +89,16 @@ async def freemoney(message: Message):
     await message.answer(f"Ссылка: https://t.me/{BOT_URL}?start={money_url_id}")
 
 
-@dp.message_handler(is_admin=True, commands='addpromo')
+@dp.message_handler(is_admin=True, commands="addpromo")
 async def add_promo(message: Message):
-    """Описание функции add_promo."""
+    """
+    Создаёт или переопределяет промокод.
+
+    Формат:
+        /addpromo <code> <days>
+
+    Если промокод уже был — он удаляется вместе с использованием пользователями.
+    """
     try:
         promo = message.get_args().split(" ")[0].lower()
         days = int(message.get_args().split(" ")[1])
@@ -84,9 +113,14 @@ async def add_promo(message: Message):
     await message.answer("Промокод успешно добавлен")
 
 
-@dp.message_handler(is_admin=True, commands='removepromo')
+@dp.message_handler(is_admin=True, commands="removepromo")
 async def remove_promo(message: Message):
-    """Описание функции remove_promo."""
+    """
+    Удаляет промокод по его коду.
+
+    Формат:
+        /removepromo <code>
+    """
     try:
         promo = message.get_args().split(" ")[0]
     except (ValueError, IndexError):
@@ -95,9 +129,14 @@ async def remove_promo(message: Message):
     await message.answer("Промокод успешно удалён")
 
 
-@dp.message_handler(is_admin=True, commands='limitpromo')
+@dp.message_handler(is_admin=True, commands="limitpromo")
 async def limit_promo_request(message: Message):
-    """Описание функции limit_promo_request."""
+    """
+    Обновляет суточный лимит на выдачу промокодов.
+
+    Формат:
+        /limitpromo <limit>
+    """
     try:
         limit = int(message.get_args())
     except (ValueError, IndexError):
@@ -105,9 +144,17 @@ async def limit_promo_request(message: Message):
     await db.update_param("limit_promo", str(limit))
 
 
-@dp.message_handler(is_admin=True, commands='expire')
+@dp.message_handler(is_admin=True, commands="expire")
 async def remove_promo(message: Message, marzban):
-    """Описание функции remove_promo."""
+    """
+    Принудительно меняет срок окончания VPN у пользователя и в БД, и в Marzban.
+
+    Формат:
+        /expire <user_id> "<dd.mm.YYYY HH:MM>"
+
+    Пример:
+        /expire 123456789 25.12.2025 12:00
+    """
     try:
         args = message.get_args().split(" ", maxsplit=1)
         user_id = int(args[0])
@@ -119,14 +166,22 @@ async def remove_promo(message: Message, marzban):
     await marzban["api"].modify_user(
         username=marzban_user_prefix + str(user_id),
         user=UserModify(expire=expire),
-        token=await marzban["token"].get_token()
+        token=await marzban["token"].get_token(),
     )
     await message.answer(f"Срок окончания VPN для пользователя {user_id} изменен на {end_time}")
 
 
-@dp.message_handler(is_admin=True, commands='stats')
+@dp.message_handler(is_admin=True, commands="stats")
 async def stats_request(message: Message):
-    """Описание функции stats_request."""
+    """
+    Отправляет администратору сводную статистику по боту:
+    - пользователи
+    - заказы (всего, оплаченные, уникальные)
+    - бесплатные устройства
+    - продления по периодам
+    - автопродления
+    - Telegram Stars
+    """
     users = await db.get_users()
     orders = await db.get_orders()
     paid_orders = await db.get_is_paid_orders(True)
@@ -140,7 +195,8 @@ async def stats_request(message: Message):
     auto_pay = await db.get_count_autopay_devices()
     stars_orders = await db.get_stars_orders()
 
-    await message.answer(f"""
+    await message.answer(
+        f"""
 Статистика:
 
 - Количество пользователей: {len(users)}
@@ -178,14 +234,17 @@ Stars
 За сегодня: {stars_orders['daily_fields_amount']} ({stars_orders['daily_amount']}$)
 За месяц: {stars_orders['monthly_fields_amount']} ({stars_orders['monthly_amount']}$)
 За прошлый месяц: {stars_orders['last_month_fields_amount']} ({stars_orders['last_month_amount']}$)
-""", reply_markup=admin_kb.admin_menu)
+""",
+        reply_markup=admin_kb.admin_menu,
+    )
 
 
 @dp.callback_query_handler(is_admin=True, text="servers_stats")
 async def servers_stats(call: CallbackQuery):
     """
-    По нажатию «Загруженность серверов» берём данные из PostgreSQL и шлём
-    готовый текст в нужном формате.
+    Отправляет администратору текстовую статистику по загруженности серверов.
+
+    Данные берутся из БД и форматируются в удобный вид.
     """
     text = await get_servers_stats_text(brand_name="Green VPN🛡️")
     await call.message.answer(text)
@@ -194,11 +253,15 @@ async def servers_stats(call: CallbackQuery):
 
 @dp.callback_query_handler(is_admin=True, text="devices_stats")
 async def devices_stats(call: CallbackQuery):
-    """Описание функции devices_stats."""
+    """
+    Показывает статистику по срокам окончания подписок устройств.
+
+    Строится по данным таблицы `devices`.
+    """
     devices = await db.get_devices_stats()
     msg = "Активные ВПН соединения:\n\n"
     for device in devices:
-        days = device['days']
+        days = device["days"]
         label = "♾️" if days and days > 1000 else str(days)
         msg += f"Дней: {label} | Польз: {device['count']}\n"
     await call.message.answer(msg)
@@ -207,22 +270,37 @@ async def devices_stats(call: CallbackQuery):
 
 @dp.callback_query_handler(is_admin=True, text="ref_stats")
 async def ref_stats(call: CallbackQuery):
-    """Описание функции ref_stats."""
+    """
+    Показывает ТОП по реферальной статистике (первые 50 пользователей):
+    - user_id
+    - кол-во приглашённых
+    - кол-во оплат
+    - заработок по партнёрке
+    - текущий баланс
+    """
     stats = await db.get_ref_stats()
     msg = "Реферальная статистика:\n\n"
     for user in stats[:50]:
-        msg += f"{user['user_id']} | {user['users_count']} | {user['pays_count']} | {user['profit']} | {user['partner_balance']}\n"
+        msg += (
+            f"{user['user_id']} | {user['users_count']} | {user['pays_count']} | "
+            f"{user['profit']} | {user['partner_balance']}\n"
+        )
     await call.message.answer(msg, reply_markup=admin_kb.txt_ref_stats)
     await call.answer()
 
 
 @dp.callback_query_handler(is_admin=True, text="txt_ref_stats")
 async def txt_ref_stats(call: CallbackQuery):
-    """Описание функции txt_ref_stats."""
+    """
+    Выгружает полную реферальную статистику в файл и отправляет администратору.
+    """
     stats = await db.get_ref_stats()
     msg = "Реферальная статистика:\n\n"
     for user in stats:
-        msg += f"{user['user_id']} | {user['users_count']} | {user['pays_count']} | {user['profit']} | {user['partner_balance']}\n"
+        msg += (
+            f"{user['user_id']} | {user['users_count']} | {user['pays_count']} | "
+            f"{user['profit']} | {user['partner_balance']}\n"
+        )
     with open("ref.txt", "w") as f:
         f.write(msg)
     await call.message.answer_document(open("ref.txt", "rb"))
@@ -231,7 +309,13 @@ async def txt_ref_stats(call: CallbackQuery):
 
 @dp.callback_query_handler(is_admin=True, text="promo_stats")
 async def promo_stats(call: CallbackQuery):
-    """Описание функции promo_stats."""
+    """
+    Показывает статистику по промокодам:
+    - код
+    - кол-во дней
+    - сколько пользователей активировали
+    - сколько промо осталось на сегодня
+    """
     stats = await db.get_promo_stats()
     msg = "Промокоды:\n\n"
     for promo in stats:
@@ -245,13 +329,22 @@ async def promo_stats(call: CallbackQuery):
 
 @dp.callback_query_handler(is_admin=True, text="urls_stats")
 async def urls_stats(call: CallbackQuery):
-    """Описание функции urls_stats."""
+    """
+    Показывает статистику по бонусным ссылкам (free money):
+    - саму ссылку
+    - сумму
+    - сколько уже использовали / лимит.
+    """
     stats = await db.get_money_urls_stats()
     msg = "Бонус ссылки:\n\n"
     for i, money_url in enumerate(stats):
-        msg += f"{i + 1}. https://t.me/dubvpnbot?start={money_url['money_url_id']} {money_url['amount']} - {money_url['users_count']}/{money_url['use_limit']}\n"
+        msg += (
+            f"{i + 1}. https://t.me/dubvpnbot?start={money_url['money_url_id']} "
+            f"{money_url['amount']} - {money_url['users_count']}/{money_url['use_limit']}\n"
+        )
     await call.message.answer(msg, disable_web_page_preview=True)
     await call.answer()
+
 
 @dp.message_handler(is_admin=True, commands="deluser")
 async def delete_user_command(message: Message, marzban):

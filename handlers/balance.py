@@ -1,4 +1,9 @@
-"""Модуль balance содержит служебные функции приложения."""
+"""Модуль `balance` содержит хэндлеры, связанные с оплатой и пополнением баланса/подписок.
+
+В частности:
+- подтверждение pre_checkout от Telegram,
+- обработка успешной оплаты (в т.ч. через Telegram Stars) и фиксация её в БД.
+"""
 
 import json
 
@@ -17,16 +22,33 @@ from utils import time_funcs, devices as device_utils, pay as pay_utils, vpn
 
 @dp.pre_checkout_query_handler()
 async def approve_order(pre_checkout_query: PreCheckoutQuery):
-    """Описание функции approve_order."""
+    """
+    Обязательный хэндлер Telegram для подтверждения счета (pre_checkout).
+
+    Если сюда не ответить ok=True — пользователь не сможет завершить оплату.
+
+    :param pre_checkout_query: Объект запроса на предварительную проверку платежа.
+    """
     await pre_checkout_query.bot.answer_pre_checkout_query(pre_checkout_query.id, ok=True)
 
 
 @dp.message_handler(content_types="successful_payment")
 async def process_successful_payment(message: Message, marzban):
-    """Описание функции process_successful_payment."""
+    """
+    Обрабатывает успешную оплату от Telegram (successful_payment).
+
+    Логика:
+      1. Берём order_id из payload инвойса.
+      2. Запускаем общий процесс зачисления/продления (`pay_utils.pay_process`).
+      3. Сохраняем факт оплаты и сумму в БД через `set_order_fields`.
+
+    :param message: Сообщение Telegram с полем `successful_payment`.
+    :param marzban: Подключение/контекст для Marzban, чтобы сразу продлить VPN.
+    """
     order_id = int(message.successful_payment.invoice_payload)
     await pay_utils.pay_process(message.bot, order_id, marzban, payment_system="stars")
     await db.set_order_fields(order_id, {"amount": message.successful_payment.total_amount})
+
 
 
 @dp.callback_query_handler(Text(startswith="tg_stars:"))

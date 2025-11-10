@@ -1,6 +1,5 @@
-"""Модуль admin_send содержит служебные функции приложения."""
+"""Рассылка без NATS/JetStream, отправка напрямую из админ-бота"""
 
-# admin_send.py — рассылка без NATS/JetStream, отправка напрямую из админ-бота
 from __future__ import annotations
 
 import asyncio

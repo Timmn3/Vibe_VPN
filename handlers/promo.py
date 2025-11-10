@@ -21,7 +21,16 @@ from utils.pay import create_pay_week_one_rub
 
 @dp.callback_query_handler(text="use_promo", state="*")
 async def use_promo(call: CallbackQuery, state: FSMContext):
-    """Описание функции use_promo."""
+    """
+    Обработчик нажатия кнопки «Использовать промокод».
+
+    Сбрасывает текущее состояние диалога, пытается отредактировать подпись
+    текущего сообщения, выводя приглашение ввести промокод и клавиатуру
+    «Назад в меню», а затем переводит пользователя в состояние UsePromo.promo.
+
+    :param call: Объект CallbackQuery с данными нажатой кнопки.
+    :param state: Текущее состояние конечного автомата (FSM) пользователя.
+    """
     await state.finish()
     try:
         await call.message.edit_caption("Введите промокод⤵️", reply_markup=user_kb.back_to_menu)
@@ -32,7 +41,27 @@ async def use_promo(call: CallbackQuery, state: FSMContext):
 
 @dp.message_handler(state=UsePromo.promo)
 async def use_promo_check(message: Message, state: FSMContext, marzban):
-    """Описание функции use_promo_check."""
+    """
+    Обрабатывает введённый пользователем промокод в состоянии UsePromo.promo.
+
+    Функция выполняет последовательную проверку:
+    1. Ищет промокод в базе данных.
+    2. Проверяет дневной лимит активаций промокодов.
+    3. Проверяет, использовал ли данный пользователь этот промокод ранее.
+    4. При успешной проверке:
+       - создаёт VPN-подписку пользователю либо продлевает существующую;
+       - обновляет дату окончания подписки в БД;
+       - передаёт новый срок действия в Marzban (через UserModify);
+       - отправляет пользователю сообщение с выбором устройства.
+    5. Обновляет счётчик активаций промокодов и фиксирует использование
+       промокода пользователем в базе данных.
+
+    :param message: Сообщение пользователя с введённым текстом промокода.
+    :param state: Текущее состояние конечного автомата (FSM) пользователя.
+    :param marzban: Объект/контекст доступа к Marzban (например, словарь
+        с ключами "api" и "token"), используемый для изменения данных
+        пользователя на стороне VPN-панели.
+    """
     today_promo = await db.get_param("today_promo")
     limit_promo = await db.get_param("limit_promo")
 
@@ -74,8 +103,12 @@ async def use_promo_check(message: Message, state: FSMContext, marzban):
             user=UserModify(expire=expire),
             token=await marzban["token"].get_token()
         )
-        await message.bot.send_photo(message.from_user.id, photo=FileIDs.logo, caption="Выберите устройство для подключения:",
-                             reply_markup=user_kb.get_os(None))
+        await message.bot.send_photo(
+            message.from_user.id,
+            photo=FileIDs.logo,
+            caption="Выберите устройство для подключения:",
+            reply_markup=user_kb.get_os(None)
+        )
 
     today_promo = int(today_promo) + 1
     await db.update_param("today_promo", str(today_promo))
@@ -85,7 +118,21 @@ async def use_promo_check(message: Message, state: FSMContext, marzban):
 
 @dp.callback_query_handler(Text(startswith="start_week_one_rub:"), state="*")
 async def start_week_one_rub(call: CallbackQuery, state: FSMContext):
-    """Описание функции start_week_one_rub."""
+    """
+    Обработчик промо-акции «неделя за 1 рубль».
+
+    Извлекает идентификатор рассылки из callback-данных, проверяет,
+    участвовал ли пользователь в этой акции ранее, и, если нет:
+    1. Инициирует создание оплаты через create_pay_week_one_rub.
+    2. Фиксирует использование промо-рассылки пользователем в БД.
+
+    Для некоторых служебных mailing_id (54 и 55) обработка намеренно
+    пропускается.
+
+    :param call: Объект CallbackQuery с информацией о нажатой кнопке.
+    :param state: Текущее состояние конечного автомата (FSM) пользователя.
+        В данном обработчике явно не используется, но требуется для сигнатуры.
+    """
     mailing_id = int(call.data.split(":")[1])
     if mailing_id == 55 or mailing_id == 54:
         return
