@@ -193,7 +193,7 @@ async def create_user_vpn(
         has_auto_renewal = bool(user_vpn_record["yookassa_payment_method"])
 
     if tariff == "base":
-        plan_description = "Ваш VPN: нажмите, чтобы скопировать⤵️"
+        plan_description = "<b>Нажмите, чтобы скопировать VPN⤵️</b>"
     elif tariff and tariff.startswith("corporate"):
         try:
             users_limit = tariff.split("_")[1]

@@ -1,4 +1,7 @@
-"""Модуль account содержит служебные функции приложения."""
+"""Модуль `account` содержит хэндлеры и вспомогательные функции для работы
+с аккаунтом пользователя: показ активных VPN, инструкций, меню, а также
+включение/отключение автопродления.
+"""
 
 from datetime import datetime, timedelta
 from typing import Optional
@@ -17,14 +20,31 @@ from utils import time_funcs, user_vpn as user_vpn_utils
 
 
 def find_user_vpn_by_tariff(user_vpns, tariff):
-    """Описание функции find_user_vpn_by_tariff."""
+    """
+    Ищет в списке VPN-подписок пользователя ту, которая соответствует нужному тарифу.
+
+    :param user_vpns: Итерация по записям из `user_vpn` для пользователя.
+    :param tariff: Название тарифа (строка).
+    :return: Найденная запись VPN или None.
+    """
     for user_vpn in user_vpns:
         if user_vpn["tariff"] == tariff:
             return user_vpn
 
 
 def get_text_for_user_vpn(user_vpn):
-    """Описание функции get_text_for_user_vpn."""
+    """
+    Формирует текст для отображения информации по конкретной VPN-подписке.
+
+    Учитывает:
+      - базовый или корпоративный тариф;
+      - наличие автопродления и цену продления;
+      - дату действия;
+      - саму ссылку на подписку.
+
+    :param user_vpn: Запись из таблицы `user_vpn`.
+    :return: Готовый текст для отправки пользователю.
+    """
     tariff = user_vpn["tariff"]
     try:
         tariff_type = tariff.split("_")[1]
@@ -43,13 +63,11 @@ def get_text_for_user_vpn(user_vpn):
 
     text = ""
     if user_vpn["tariff"] == "base":
-         # text +=f"""├ Дата покупки: <b>{time_funcs.datetime_to_date_str(user_vpn['start_time'])}</b> временно убрал
+        # text +=f"""├ Дата покупки: <b>{time_funcs.datetime_to_date_str(user_vpn['start_time'])}</b> временно убрал
         # ├ VPN активен до: <b>{time_funcs.datetime_to_date_str(user_vpn['end_time'])}</b>
-        text +=f"""VPN активен ✅
-{auto_renewal_block}
-<b>Личный VPN</b>: рассчитан на 1 пользователя⤵️
+        text += f"""{auto_renewal_block}
+<b>Нажмите, чтобы скопировать VPN⤵️</b>
 <code>{user_vpn['subscription_url']}</code>\n\n"""
-
     else:
         text = f"""<b>Корпоративный VPN</b>: рассчитан до {tariff_type} пользователей⤵️
 ├ Дата покупки: <b>{time_funcs.datetime_to_date_str(user_vpn['start_time'])}</b>
@@ -61,7 +79,13 @@ def get_text_for_user_vpn(user_vpn):
 
 
 async def _safe_delete_message(message: Optional[Message]):
-    """Описание функции _safe_delete_message."""
+    """
+    Безопасно удаляет сообщение, игнорируя ошибки Telegram.
+
+    Используется, когда мы хотим прибрать за собой «загружаю…» или старое меню.
+
+    :param message: Объект сообщения или None.
+    """
     if not message:
         return
     try:
@@ -70,8 +94,26 @@ async def _safe_delete_message(message: Optional[Message]):
         pass
 
 
-async def account_menu(bot: Bot, user_id, msg_id=None, message_to_delete: Optional[Message] = None):
-    """Описание функции account_menu."""
+async def account_menu(
+    bot: Bot,
+    user_id: int,
+    msg_id: int | None = None,
+    message_to_delete: Optional[Message] = None,
+):
+    """
+    Показывает пользователю его личный кабинет/аккаунт: активные VPN или предложение купить.
+
+    Логика:
+      1. Смотрим все VPN пользователя.
+      2. Если VPN нет — отправляем в меню покупки.
+      3. Если есть — собираем текст по каждой подписке и показываем.
+      4. Показываем клавиатуру: либо «Мой аккаунт», либо «Купить VPN».
+
+    :param bot: Экземпляр бота.
+    :param user_id: Telegram ID пользователя.
+    :param msg_id: ID сообщения, к которому можно было бы привязаться (сейчас не используется).
+    :param message_to_delete: Сообщение, которое желательно удалить после ответа.
+    """
     user_vpns = await db.get_user_vpns(user_id)
     if not user_vpns:
         await buy_vpn_menu(bot, user_id, msg_id=msg_id)
@@ -82,8 +124,7 @@ async def account_menu(bot: Bot, user_id, msg_id=None, message_to_delete: Option
     text = f"""
 🆔<code>{user_id}</code>
 """
-# 💰Мой партнерский счёт: {user['partner_balance']}$ временно убрал
-
+    # 💰Мой партнерский счёт: {user['partner_balance']}$ временно убрал
 
     if any(user_vpn["end_time"] > datetime.now() for user_vpn in user_vpns):
         for user_vpn in user_vpns:
@@ -104,10 +145,20 @@ async def account_menu(bot: Bot, user_id, msg_id=None, message_to_delete: Option
 
 @dp.callback_query_handler(user_kb.instruction_data.filter())
 async def instruction_after_buy(call: CallbackQuery, state: FSMContext, callback_data: dict):
-    """Описание функции instruction_after_buy."""
+    """
+    Показывает инструкции по подключению VPN под выбранную ОС.
+
+    Если выбран AndroidTV — отдаём отдельный текст.
+    В остальных случаях подставляем ссылку подписки пользователя в шаблон.
+
+    :param call: CallbackQuery от пользователя.
+    :param state: FSM-состояние.
+    :param callback_data: Распарсенные данные из callback (там есть os).
+    """
     os_type = callback_data["os"]
     if os_type == "androidtv":
-        await call.message.edit_caption(caption="""Чтобы подключить VPN, следуйте инструкции⤵️
+        await call.message.edit_caption(
+            caption="""Чтобы подключить VPN, следуйте инструкции⤵️
 
 1️⃣ Установите на смартфон приложение-пульт для управления телевизором (доступно для iOS и Android) и подключите его к телевизору
 
@@ -117,11 +168,13 @@ async def instruction_after_buy(call: CallbackQuery, state: FSMContext, callback
 
 4️⃣ В открывшемся окне выберете пункт - "Ручной ввод" и вставьте скопированный ключ из Telegram с помощью приложения-пульта на телефоне. Нажмите "OK" для завершения настройки и включите VPN.
 
-Если v2RayTun не работает, попробуйте v2RayNG. Принцип настройки тот же""", reply_markup=user_kb.androidtv)
+Если v2RayTun не работает, попробуйте v2RayNG. Принцип настройки тот же""",
+            reply_markup=user_kb.androidtv,
+        )
     else:
         app_url = user_vpn_utils.instructions[os_type]["app_url"]
         user_vpn = await db.get_user_vpn(call.from_user.id)
-        sub_url = user_vpn['subscription_url']
+        sub_url = user_vpn["subscription_url"]
         templates = {
             "android": (
                 "1️⃣ Скачайте и установите бесплатное приложение "
@@ -171,15 +224,33 @@ async def instruction_after_buy(call: CallbackQuery, state: FSMContext, callback
 
         await call.message.edit_caption(
             caption=text,
-            reply_markup=user_kb.get_app_and_back(app_url)
+            reply_markup=user_kb.get_app_and_back(app_url),
         )
 
 
 # @dp.message_handler(commands="account", state="*") временно убрал
-@dp.message_handler(commands=['start', 'account'], state="*")
+@dp.message_handler(commands=["start", "account"], state="*")
 @dp.message_handler(text="🚀 VPN", state="*")
-async def account_menu_msg(message: Message, state: FSMContext, marzban, preparing_message: Optional[Message] = None):
-    """Описание функции account_menu_msg."""
+async def account_menu_msg(
+    message: Message,
+    state: FSMContext,
+    marzban,
+    preparing_message: Optional[Message] = None,
+):
+    """
+    Хэндлер для /start, /account и кнопки «🚀 VPN».
+
+    Делает:
+      1. Проверяет, есть ли пользователь в БД. Если нет — создаёт.
+      2. Проверяет возможность выдать пробный VPN (по today/limit и истории).
+      3. Если выдали пробный — удаляем «прелоадер».
+      4. Если нет — показываем обычное меню аккаунта.
+
+    :param message: Входящее сообщение пользователя.
+    :param state: FSM-состояние.
+    :param marzban: Подключение/клиент к Marzban (передаётся из диспетчера).
+    :param preparing_message: Сообщение-заглушка, которое нужно потом удалить.
+    """
     user = await db.get_user(message.from_user.id)
     is_new_user = user is None
     if is_new_user:
@@ -188,7 +259,7 @@ async def account_menu_msg(message: Message, state: FSMContext, marzban, prepari
             message.from_user.id,
             message.from_user.username,
             message.from_user.first_name,
-            inviter_id
+            inviter_id,
         )
 
     await state.finish()
@@ -210,7 +281,7 @@ async def account_menu_msg(message: Message, state: FSMContext, marzban, prepari
                 marzban=marzban,
                 days=7,
                 is_free=True,
-                tariff='base',
+                tariff="base",
                 message_to_delete=preparing_message,
             )
             await db.update_trial_info(message.from_user.id)
@@ -230,21 +301,35 @@ async def account_menu_msg(message: Message, state: FSMContext, marzban, prepari
 
 @dp.callback_query_handler(text="my_account")
 async def account_menu_call(call: CallbackQuery, state: FSMContext):
-    """Описание функции account_menu_call."""
+    """
+    Открывает меню аккаунта по нажатию кнопки «🚀 VPN» / «Мой аккаунт» в inline-меню.
+
+    :param call: CallbackQuery от пользователя.
+    :param state: FSM-состояние.
+    """
     await account_menu(call.bot, call.from_user.id, msg_id=call.message.message_id)
     await call.answer()
 
 
 @dp.callback_query_handler(text="change_auto_renewal")
 async def change_auto_renewal(call: CallbackQuery, state: FSMContext):
-    """Описание функции change_auto_renewal."""
+    """
+    Первый шаг отключения автопродления: показываем пользователю диалог с подтверждением/скидкой.
+
+    Если у пользователя есть хотя бы одна VPN с указанным способом оплаты —
+    показываем расширенный текст и клавиатуру с шагом 1.
+
+    :param call: CallbackQuery от пользователя.
+    :param state: FSM-состояние.
+    """
     user_vpns = await db.get_user_vpns(call.from_user.id)
     if any(user_vpn["yookassa_payment_method"] for user_vpn in user_vpns):
         # if user_vpn["yookassa_payment_method"] is None or user_vpn["to_extend_discount"] is not None:
         #     await call.message.answer("Вы действительно хотите отключить автопродление?",
         #                               reply_markup=user_kb.get_change_auto_renewal())
         # else:
-        await call.message.answer("""Вы действительно хотите отключить автопродление?
+        await call.message.answer(
+            """Вы действительно хотите отключить автопродление?
 Оставайтесь  с нами и продолжайте пользоваться преимуществами нашего сервиса⤵️
 
 ✅Свободный доступ ко всем заблокированным сервисам и сайтам
@@ -255,13 +340,21 @@ async def change_auto_renewal(call: CallbackQuery, state: FSMContext):
 
 ✅<b>Поддержка 24/7</b> - мы всегда рядом, если вам нужна помощь
 """,
-                                  reply_markup=user_kb.get_change_auto_renewal_step_1())
+            reply_markup=user_kb.get_change_auto_renewal_step_1(),
+        )
         await call.answer()
 
 
 @dp.callback_query_handler(text="approve_change_auto_renewal")
 async def change_auto_renewal(call: CallbackQuery, state: FSMContext):
-    """Описание функции change_auto_renewal."""
+    """
+    Подтверждение отключения автопродления.
+
+    Снимает метод оплаты в БД и обновляет меню.
+
+    :param call: CallbackQuery от пользователя.
+    :param state: FSM-состояние.
+    """
     user_vpn = await db.get_user_vpn(call.from_user.id)
     if user_vpn["yookassa_payment_method"] is not None:
         await db.set_cancel_autopay_date(call.from_user.id)
@@ -274,7 +367,19 @@ async def change_auto_renewal(call: CallbackQuery, state: FSMContext):
 
 @dp.callback_query_handler(user_kb.cancel_auto_pay.filter())
 async def change_auto_renewal(call: CallbackQuery, state: FSMContext, callback_data: dict):
-    """Описание функции change_auto_renewal."""
+    """
+    Обработчик ветки отключения автопродления по шагам (1 → 2).
+
+    step == 1:
+        если автоплатежей нет или скидка уже есть — просто отключаем;
+        иначе — показываем шаг со скидкой.
+    step == 2:
+        выдаём скидку на 90 дней и показываем дату.
+
+    :param call: CallbackQuery от пользователя.
+    :param state: FSM-состояние.
+    :param callback_data: Данные колбэка (содержит step).
+    """
     step = int(callback_data["step"])
     user_vpns = await db.get_user_vpns(call.from_user.id)
     if step == 1:
@@ -285,15 +390,19 @@ async def change_auto_renewal(call: CallbackQuery, state: FSMContext, callback_d
             await call.answer("Автопродление отключено", show_alert=True)
             await account_menu(call.bot, call.from_user.id)
         else:
-            await call.message.edit_text("🎁Оставайся с нами и получи скидку 25% на 3 месяца!",
-                                         reply_markup=user_kb.get_change_auto_renewal_step_2())
+            await call.message.edit_text(
+                "🎁Оставайся с нами и получи скидку 25% на 3 месяца!",
+                reply_markup=user_kb.get_change_auto_renewal_step_2(),
+            )
     elif step == 2:
         # if user_vpn["to_extend_discount"]:
         #     return await call.answer("Скидка уже использована", show_alert=True)
         to_extend_discount = datetime.now() + timedelta(days=90)
         await db.set_to_extend_discount(call.from_user.id, "base", to_extend_discount)
         await db.set_extend_discount_is_used(call.from_user.id)
-        await call.message.edit_text(f"""✅Скидка успешно применена!
+        await call.message.edit_text(
+            f"""✅Скидка успешно применена!
 
 🗓До {to_extend_discount.strftime("%d.%m.%Y")} стоимость подписки составит 3$        
-""")
+"""
+        )
