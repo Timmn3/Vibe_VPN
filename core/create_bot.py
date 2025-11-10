@@ -8,7 +8,6 @@ from aiogram.dispatcher import Dispatcher
 
 from .config_parser import TOKEN, SERVER_URL
 from aiogram import Bot
-import logging
 
 from filters.IsAdminFilter import IsAdminFilter
 import middlewares
@@ -16,17 +15,17 @@ import urllib3
 
 from marzban import MarzbanAPI, MarzbanTokenCache
 from .config_parser import marzban_username, marzban_password
+from .logging_config import setup_logging, log_bot_event
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-logging.basicConfig(level=logging.INFO,
-                    format='%(asctime)s - %(levelname)s - %(message)s')
-log = logging.getLogger("logs")
+setup_logging()
 
 stor = MemoryStorage()
 bot = Bot(token=TOKEN, parse_mode="HTML")
 dp = Dispatcher(bot, storage=stor)
 dp.filters_factory.bind(IsAdminFilter)
+dp.middleware.setup(middlewares.UserActionLoggingMiddleware())
 dp.middleware.setup(middlewares.CheckSubMiddleware())
 
 api = MarzbanAPI(base_url=f"https://{SERVER_URL}")
@@ -40,3 +39,9 @@ marzban = {
 }
 
 dp.middleware.setup(middlewares.MarzbanMiddleware(marzban_obj=marzban))
+
+log_bot_event(
+    "bot_initialized",
+    data={"middlewares": ["user_action_logging", "check_sub", "marzban"], "server_url": SERVER_URL},
+    source="system",
+)
