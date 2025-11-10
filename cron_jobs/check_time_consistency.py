@@ -2,31 +2,16 @@
 
 import asyncio
 import logging
-from datetime import datetime
-
-from marzban import UserModify
 
 import database as db
-from core.config_parser import marzban_user_prefix
 from core.create_marzban import marzban_obj
+from core.logging_config import log_error, setup_logging
+from marzban import UserModify
 from utils.user_vpn import get_marzban_username
 
 
-# Настройка логирования
-def setup_logging():
-    """Настроить вывод логов для контроля корректности синхронизации."""
-
-    log_filename = f"logs/time_consistency_{datetime.now().strftime('%Y%m%d')}.log"
-
-    logging.basicConfig(
-        level=logging.INFO,
-        format='%(asctime)s - %(levelname)s - %(message)s',
-        handlers=[
-            logging.FileHandler(log_filename, encoding='utf-8'),
-            logging.StreamHandler()  # Дублирование в консоль
-        ]
-    )
-    return logging.getLogger(__name__)
+setup_logging()
+logger = logging.getLogger("cron.check_time_consistency")
 
 
 async def main():
@@ -34,7 +19,6 @@ async def main():
     Сверить даты истечения подписок в БД и Marzban и обновить данные при расхождениях.
     Сначала собирает все записи из Marzban, затем поочерёдно проверяет пользователей.
     """
-    logger = setup_logging()
     logger.info("Начало работы скрипта")
 
     try:
@@ -91,7 +75,7 @@ async def main():
         logger.info("Скрипт завершен успешно")
 
     except Exception as e:
-        logger.error(f"Критическая ошибка: {e}", exc_info=True)
+        log_error("check_time_consistency_failed", exc=e, source="cron")
         raise
 
 
